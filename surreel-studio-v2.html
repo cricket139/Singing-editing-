@@ -1,0 +1,4616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <title>SurReel Studio v2 — Singing Reel Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind:wght@500;600;700&family=Mukta:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Rozha+One&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131b;
+      --surface-2: #1b1b26;
+      --surface-3: #252534;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f6f6fa;
+      --muted: #9898b0;
+      --gold: #f5b942;
+      --rose: #ff5c8a;
+      --cyan: #38e4d9;
+      --danger: #ff5566;
+      --success: #34d399;
+      --radius: 15px;
+      --radius-sm: 10px;
+      --topbar-h: 54px;
+      --nav-h: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      overscroll-behavior-y: contain;
+      min-height: 100%;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    svg.ico-svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px);
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      background: rgba(10, 10, 15, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      display: grid;
+      place-items: center;
+      color: #0b0b0f;
+      box-shadow: 0 4px 14px rgba(245, 185, 66, 0.32);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .v-pill {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(245, 185, 66, 0.18);
+      color: var(--gold);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+    }
+
+    .brand-text span {
+      font-size: 10px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .chip-btn.active {
+      border-color: var(--gold);
+      background: rgba(245, 185, 66, 0.16);
+      color: var(--gold);
+    }
+
+    .chip-btn.primary {
+      background: linear-gradient(135deg, var(--gold), #ff944d);
+      border-color: transparent;
+      color: #121014;
+      font-weight: 800;
+    }
+
+    /* Main workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* Sticky Mobile Preview Stage (Big / Mini / Hide) */
+    .stage-panel {
+      position: sticky;
+      top: var(--topbar-h);
+      z-index: 40;
+      background: rgba(12, 12, 18, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: padding 0.18s ease;
+    }
+
+    .stage-mode-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stage-status-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .mode-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: #f3f3f7;
+      white-space: nowrap;
+    }
+
+    .mode-badge.live {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: var(--success);
+    }
+
+    .face-mini-label {
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-toggle-group {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--gold);
+      color: #0d0b10;
+    }
+
+    .stage-body {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: min(100%, 240px);
+      aspect-ratio: 9 / 16;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #050507;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
+      touch-action: none;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    canvas#previewCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+
+    .stage-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 9.5px;
+      color: #f0f0f6;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.3s;
+    }
+
+    .export-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 10, 15, 0.84);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      gap: 8px;
+      z-index: 12;
+      backdrop-filter: blur(4px);
+    }
+
+    .export-overlay.show {
+      display: flex;
+    }
+
+    .export-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 85, 102, 0.2);
+      border: 1px solid var(--danger);
+      color: #ff99a5;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .transport {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .transport-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .play-btn {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      color: #0b0b0f;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(255, 92, 138, 0.28);
+    }
+
+    .time-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 72px;
+      text-align: right;
+    }
+
+    .vu-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .vu-track {
+      flex: 1;
+      height: 5px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .vu-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--success), var(--gold), var(--rose));
+      transition: width 0.06s linear;
+    }
+
+    /* Sticky Mini Preview Mode (Phone) */
+    .stage-panel.mode-mini {
+      padding: 6px 12px 8px;
+      gap: 6px;
+    }
+
+    .stage-panel.mode-mini .stage-body {
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stage-panel.mode-mini .canvas-wrap {
+      width: 70px;
+      border-radius: 10px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+    }
+
+    .stage-panel.mode-mini .stage-hint {
+      display: none;
+    }
+
+    .stage-panel.mode-mini .export-overlay {
+      padding: 4px;
+      gap: 2px;
+    }
+
+    .stage-panel.mode-mini .export-pill,
+    .stage-panel.mode-mini #exportOverlayMsg,
+    .stage-panel.mode-mini #cancelExportOverlayBtn {
+      display: none;
+    }
+
+    .stage-panel.mode-mini #exportOverlayPct {
+      font-size: 14px !important;
+    }
+
+    .stage-panel.mode-mini .transport {
+      flex: 1;
+      padding: 8px 9px;
+    }
+
+    /* Collapsed / Hide Mode (Phone) */
+    .stage-panel.mode-hide {
+      padding: 6px 12px;
+      gap: 6px;
+    }
+
+    .stage-panel.mode-hide .canvas-wrap {
+      display: none;
+    }
+
+    .stage-panel.mode-hide .stage-body {
+      flex-direction: row;
+      width: 100%;
+    }
+
+    .stage-panel.mode-hide .transport {
+      padding: 6px 9px;
+    }
+
+    .stage-panel.mode-hide .vu-wrap {
+      display: none;
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      width: 100%;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .card-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    /* Alerts & Banners */
+    .info-box {
+      background: rgba(56, 228, 217, 0.08);
+      border: 1px solid rgba(56, 228, 217, 0.28);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      color: #c8f7f3;
+      line-height: 1.45;
+    }
+
+    .warn-box {
+      background: rgba(245, 185, 66, 0.09);
+      border: 1px solid rgba(245, 185, 66, 0.34);
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 11.5px;
+      color: #fae1a8;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .warn-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Upload Boxes */
+    .upload-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .upload-box {
+      position: relative;
+      background: var(--surface-2);
+      border: 1.5px dashed rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius-sm);
+      padding: 13px 8px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .upload-box.loaded {
+      border-style: solid;
+      border-color: rgba(52, 211, 153, 0.65);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    .upload-box input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-label {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .upload-meta {
+      font-size: 10px;
+      color: var(--muted);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Scroll-Safe Sliders & Controls */
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #e8e8f2;
+    }
+
+    .control-val {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: rgba(245, 185, 66, 0.1);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 2px 0;
+    }
+
+    .step-btn {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #e8e8f2;
+      font-size: 14px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .step-btn:active {
+      background: var(--surface-3);
+      transform: scale(0.95);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      outline: none;
+      margin: 8px 0;
+      touch-action: pan-y;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2.5px solid #0b0b0f;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2.5px solid #0b0b0f;
+      cursor: pointer;
+    }
+
+    .sliders-locked input[type="range"] {
+      pointer-events: none;
+      opacity: 0.52;
+    }
+
+    .sliders-locked .step-btn {
+      pointer-events: none;
+      opacity: 0.42;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="url"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--gold);
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.55;
+      font-family: 'Noto Sans Devanagari', 'Mukta', sans-serif;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    /* Clean Single-Row Pill Grids */
+    .pill-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .pill-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .pill-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .pill-btn {
+      padding: 8px 3px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #d6d6e2;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .pill-btn.active {
+      background: rgba(245, 185, 66, 0.18);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Scale Grid (12 Keys) */
+    .scale-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+
+    .scale-btn {
+      padding: 7px 2px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #d6d6e2;
+      cursor: pointer;
+    }
+
+    .scale-btn.active {
+      background: rgba(56, 228, 217, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Mood Preset Grid */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .preset-card {
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+    }
+
+    .preset-card:active {
+      transform: scale(0.97);
+    }
+
+    .preset-card.active {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(245, 185, 66, 0.35);
+      background: rgba(245, 185, 66, 0.1);
+    }
+
+    .preset-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .preset-name {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    /* Labeled Color Swatches */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .swatch-card {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .swatch-card.active {
+      border-color: var(--gold);
+      background: rgba(245, 185, 66, 0.1);
+    }
+
+    .swatch-bar {
+      width: 100%;
+      height: 20px;
+      border-radius: 6px;
+    }
+
+    .swatch-name {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #e6e6ee;
+    }
+
+    /* Switch Toggle */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #e8e8f2;
+    }
+
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-round {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-3);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .slider-round::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+
+    .switch input:checked + .slider-round {
+      background: var(--gold);
+    }
+
+    .switch input:checked + .slider-round::before {
+      transform: translateX(18px);
+      background: #0b0b0f;
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      border-color: transparent;
+      color: #0d0b10;
+    }
+
+    .btn-cyan {
+      background: rgba(56, 228, 217, 0.14);
+      border-color: rgba(56, 228, 217, 0.4);
+      color: var(--cyan);
+    }
+
+    .btn-sync {
+      width: 100%;
+      padding: 14px;
+      font-size: 14px;
+      background: linear-gradient(135deg, #2563eb, var(--rose));
+      border: none;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(255, 92, 138, 0.28);
+    }
+
+    .btn-danger {
+      background: rgba(255, 85, 102, 0.14);
+      border-color: rgba(255, 85, 102, 0.4);
+      color: #ff99a5;
+    }
+
+    .btn-sm {
+      padding: 6px 9px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+
+    .btn-xs {
+      padding: 5px 7px;
+      font-size: 10.5px;
+      border-radius: 7px;
+    }
+
+    /* Lyrics List — NO nested scroll trap */
+    .lyrics-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lyric-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .lyric-item.active-line {
+      border-color: var(--gold);
+      background: rgba(245, 185, 66, 0.11);
+    }
+
+    .lyric-item-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lyric-idx {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--surface-3);
+      display: grid;
+      place-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .lyric-item input[type="text"] {
+      padding: 7px 9px;
+      font-size: 13.5px;
+      font-family: 'Noto Sans Devanagari', 'Mukta', sans-serif;
+    }
+
+    .lyric-time-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .time-control {
+      background: var(--surface-3);
+      border-radius: 8px;
+      padding: 4px 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      font-size: 10.5px;
+    }
+
+    .time-control span.lbl {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 9.5px;
+    }
+
+    .time-control strong {
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      font-size: 11px;
+    }
+
+    .tiny-btn {
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Export progress & clean 9:16 result */
+    .progress-bar {
+      width: 100%;
+      height: 9px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--rose));
+      transition: width 0.2s linear;
+    }
+
+    .export-result {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 13px;
+      padding: 12px;
+    }
+
+    .export-result.show {
+      display: flex;
+    }
+
+    .export-result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--success);
+    }
+
+    .export-meta-pill {
+      font-size: 10.5px;
+      color: #d8fcef;
+      background: rgba(52, 211, 153, 0.16);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .export-video-frame {
+      width: min(100%, 240px);
+      aspect-ratio: 9 / 16;
+      margin: 0 auto;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #050507;
+      border: 1px solid var(--border-strong);
+    }
+
+    .export-video-frame video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    /* Optional collapsible section */
+    details.addon-details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+    }
+
+    details.addon-details summary {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #e6e6f2;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.addon-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.addon-details[open] .addon-body {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(13, 13, 19, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 60;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 2px;
+      transition: color 0.14s;
+    }
+
+    .nav-btn.active {
+      color: var(--gold);
+    }
+
+    /* In-Page Confirmation Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 10, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 120;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-card h3 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .modal-card p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #c8c8d8;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(var(--topbar-h) + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #1f1f2b;
+      border: 1px solid var(--gold);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 140;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Desktop / Tablet Side-by-Side Layout */
+    @media (min-width: 880px) {
+      .workspace {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 20px;
+        padding: 16px 20px 24px;
+      }
+
+      .stage-panel {
+        top: calc(var(--topbar-h) + 12px);
+        width: 340px;
+        flex-shrink: 0;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 12px;
+      }
+
+      .stage-mode-bar .mode-toggle-group {
+        display: none;
+      }
+
+      .stage-panel.mode-mini .stage-body,
+      .stage-panel.mode-hide .stage-body {
+        flex-direction: column;
+      }
+
+      .stage-panel.mode-mini .canvas-wrap,
+      .stage-panel.mode-hide .canvas-wrap {
+        display: block;
+        width: 300px;
+        border-radius: 16px;
+      }
+
+      .stage-panel.mode-hide .vu-wrap {
+        display: flex;
+      }
+
+      .controls-panel {
+        padding: 0;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .bottom-nav {
+        max-width: 620px;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 12px;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        height: 62px;
+        padding-bottom: 0;
+      }
+
+      .app-shell {
+        padding-bottom: 94px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Hidden real media elements -->
+    <video id="videoEl" playsinline webkit-playsinline preload="metadata" style="display:none;"></video>
+    <audio id="karaokeEl" preload="metadata" style="display:none;"></audio>
+
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot" aria-hidden="true">
+          <svg class="ico-svg" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>SurReel Studio <span class="v-pill">v2</span></h1>
+          <span>9:16 Singing Reel Editor</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="safeZoneTopBtn" class="chip-btn active" type="button">Safe Zone</button>
+        <button id="quickExportTopBtn" class="chip-btn primary" type="button">Export</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Sticky Live 9:16 Preview Stage -->
+      <section class="stage-panel mode-big" id="stagePanel">
+        <div class="stage-mode-bar">
+          <div class="stage-status-group">
+            <span class="mode-badge" id="stageBadge">DEMO</span>
+            <span class="face-mini-label" id="faceStatusMini">Touch Frame</span>
+          </div>
+          <div class="mode-toggle-group" role="group" aria-label="Preview size">
+            <button class="mode-btn active" data-stage-mode="big" type="button">Big</button>
+            <button class="mode-btn" data-stage-mode="mini" type="button">Mini</button>
+            <button class="mode-btn" data-stage-mode="hide" type="button">Hide</button>
+          </div>
+        </div>
+
+        <div class="stage-body">
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="previewCanvas" width="720" height="1280"></canvas>
+            <div class="stage-hint" id="stageHint">Drag karke face center karein</div>
+            <div class="export-overlay" id="exportOverlay">
+              <div class="export-pill">● EXPORTING</div>
+              <div id="exportOverlayPct" style="font-size:26px;font-weight:800;">0%</div>
+              <div id="exportOverlayMsg" style="font-size:11px;color:#d6d6e2;">Screen ON rakhein, app band na karein</div>
+              <button id="cancelExportOverlayBtn" class="btn btn-danger btn-sm" type="button">Cancel</button>
+            </div>
+          </div>
+
+          <div class="transport">
+            <div class="transport-row">
+              <button id="playPauseBtn" class="play-btn" type="button" aria-label="Play or Pause">
+                <svg class="ico-svg" viewBox="0 0 24 24" style="fill:currentColor;stroke:none;"><polygon points="6,4 20,12 6,20"/></svg>
+              </button>
+              <input id="seekSlider" type="range" min="0" max="15" step="0.02" value="0" aria-label="Timeline seek" />
+              <div class="time-label" id="timeLabel">0:00 / 0:15</div>
+            </div>
+            <div class="vu-wrap">
+              <span>Voice</span>
+              <div class="vu-track"><div class="vu-fill" id="vuFill"></div></div>
+              <button id="sliderLockBtn" class="chip-btn" type="button" style="padding:2px 7px;font-size:9.5px;" title="Scroll karte waqt sliders lock karein">Unlock</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabbed Editor Panel -->
+      <section class="controls-panel" id="controlsPanel">
+        <!-- Demo Lyrics Alert (auto-shown when real video is loaded + demo captions still active) -->
+        <div class="warn-box" id="demoLyricsBanner" style="display:none;">
+          <div><strong>Dhyan dein:</strong> Video par abhi sample <em>demo lyrics</em> active hain. Apne song ki lyrics dalein ya captions off karein.</div>
+          <div class="warn-actions">
+            <button id="bannerEditLyricsBtn" class="btn btn-sm btn-primary" type="button">Lyrics Badlein</button>
+            <button id="bannerTurnOffCapsBtn" class="btn btn-sm" type="button">Captions Off</button>
+            <button id="bannerClearDemoBtn" class="btn btn-sm btn-danger" type="button">Demo Hatayein</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: MEDIA -->
+        <div class="tab-pane active" id="tab-media">
+          <div class="card">
+            <h2 class="card-title">1. Singing Video & Karaoke Daalein</h2>
+            <p class="card-sub">Saari editing aapke phone ke browser me hoti hai — video kisi server pe upload nahi hota.</p>
+            <div class="upload-grid">
+              <label class="upload-box" id="videoUploadBox">
+                <input id="videoInput" type="file" accept="video/*" />
+                <svg class="ico-svg" viewBox="0 0 24 24" style="width:24px;height:24px;color:var(--gold);"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10,9 15,12 10,15" style="fill:currentColor;stroke:none;"/></svg>
+                <span class="upload-label">Singing Video</span>
+                <span class="upload-meta" id="videoMeta">Select from gallery</span>
+              </label>
+              <label class="upload-box" id="karaokeUploadBox">
+                <input id="karaokeInput" type="file" accept="audio/*" />
+                <svg class="ico-svg" viewBox="0 0 24 24" style="width:24px;height:24px;color:var(--cyan);"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <span class="upload-label">Karaoke MP3</span>
+                <span class="upload-meta" id="karaokeMeta">Optional (custom track)</span>
+              </label>
+            </div>
+            <button id="removeKaraokeBtn" class="btn btn-sm btn-danger" type="button" style="display:none;align-self:flex-start;">Karaoke Hatayein</button>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">2. Video Trim (Start / End)</h2>
+            <div class="control-row">
+              <div class="control-head"><span>Start Time</span><span class="control-val" id="trimStartVal">0.0s</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="trimStartSlider:-0.5" type="button">−</button>
+                <input id="trimStartSlider" type="range" min="0" max="15" step="0.1" value="0" />
+                <button class="step-btn" data-nudge="trimStartSlider:0.5" type="button">+</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>End Time</span><span class="control-val" id="trimEndVal">15.0s</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="trimEndSlider:-0.5" type="button">−</button>
+                <input id="trimEndSlider" type="range" min="0.5" max="15" step="0.1" value="15" />
+                <button class="step-btn" data-nudge="trimEndSlider:0.5" type="button">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">3. Branding, Watermark & Clean Outro</h2>
+            <div class="two-col">
+              <div class="control-row">
+                <label class="control-head" for="watermarkInput"><span>@Instagram Handle</span></label>
+                <input id="watermarkInput" type="text" placeholder="@aapka_handle" maxlength="32" />
+              </div>
+              <div class="control-row">
+                <label class="control-head" for="songTitleInput"><span>Song Title</span></label>
+                <input id="songTitleInput" type="text" placeholder="Song ka naam" maxlength="42" />
+              </div>
+            </div>
+            <div class="toggle-row">
+              <span>2-Second Clean Outro Card (Solid BG)</span>
+              <label class="switch"><input id="outroToggle" type="checkbox" checked /><span class="slider-round"></span></label>
+            </div>
+            <div class="control-row">
+              <label class="control-head" for="outroTextInput"><span>Outro Line</span></label>
+              <input id="outroTextInput" type="text" value="Follow for more songs ♪" maxlength="52" />
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">4. Quick Mood Preset (1-Tap Look)</h2>
+            <div class="preset-grid" id="quickPresetGrid"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: AUDIO -->
+        <div class="tab-pane" id="tab-audio">
+          <div class="card">
+            <h2 class="card-title">
+              <span>Noise Clean & Studio Voice</span>
+              <button id="vocalSweetSpotBtn" class="chip-btn active" type="button">Reset Vocal EQ</button>
+            </h2>
+            <div class="info-box">Fan, AC aur halka room hiss ye filter saaf karta hai. Scroll karte waqt slider na hile isliye upar <strong>Unlock/Lock</strong> button bhi hai aur <strong>− / +</strong> se exact value set kar sakte hain.</div>
+            <div class="control-row">
+              <div class="control-head"><span>Noise Clean (Rumble + Gate)</span><span class="control-val" id="noiseCleanVal">40%</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="noiseCleanSlider:-5" type="button">−</button>
+                <input id="noiseCleanSlider" type="range" min="0" max="100" step="1" value="40" />
+                <button class="step-btn" data-nudge="noiseCleanSlider:5" type="button">+</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Voice Volume Boost</span><span class="control-val" id="voiceVolVal">112%</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="voiceVolSlider:-5" type="button">−</button>
+                <input id="voiceVolSlider" type="range" min="0" max="200" step="1" value="112" />
+                <button class="step-btn" data-nudge="voiceVolSlider:5" type="button">+</button>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <span>Studio Voice Compressor (Balanced Level)</span>
+              <label class="switch"><input id="compToggle" type="checkbox" checked /><span class="slider-round"></span></label>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Warmth (Low-Mid Bass)</span><span class="control-val" id="eqLowVal">+2 dB</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="eqLowSlider:-0.5" type="button">−</button>
+                <input id="eqLowSlider" type="range" min="-8" max="8" step="0.5" value="2" />
+                <button class="step-btn" data-nudge="eqLowSlider:0.5" type="button">+</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Clarity (Vocal Presence)</span><span class="control-val" id="eqMidVal">+3 dB</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="eqMidSlider:-0.5" type="button">−</button>
+                <input id="eqMidSlider" type="range" min="-8" max="8" step="0.5" value="3" />
+                <button class="step-btn" data-nudge="eqMidSlider:0.5" type="button">+</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Air / Sparkle (Brightness)</span><span class="control-val" id="eqHighVal">+2.5 dB</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="eqHighSlider:-0.5" type="button">−</button>
+                <input id="eqHighSlider" type="range" min="-8" max="8" step="0.5" value="2.5" />
+                <button class="step-btn" data-nudge="eqHighSlider:0.5" type="button">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Studio Reverb & Echo</h2>
+            <div class="pill-grid-5" id="reverbPresetGrid">
+              <button class="pill-btn" data-reverb="off" type="button">Off</button>
+              <button class="pill-btn" data-reverb="room" type="button">Room</button>
+              <button class="pill-btn active" data-reverb="studio" type="button">Studio</button>
+              <button class="pill-btn" data-reverb="hall" type="button">Hall</button>
+              <button class="pill-btn" data-reverb="sufi" type="button">Sufi</button>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Reverb Mix</span><span class="control-val" id="reverbMixVal">24%</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="reverbMixSlider:-2" type="button">−</button>
+                <input id="reverbMixSlider" type="range" min="0" max="80" step="1" value="24" />
+                <button class="step-btn" data-nudge="reverbMixSlider:2" type="button">+</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Soft Echo / Delay</span><span class="control-val" id="delayMixVal">10%</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="delayMixSlider:-2" type="button">−</button>
+                <input id="delayMixSlider" type="range" min="0" max="45" step="1" value="10" />
+                <button class="step-btn" data-nudge="delayMixSlider:2" type="button">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Built-in Ambient Music Generator -->
+          <div class="card">
+            <h2 class="card-title">
+              <span>Built-in Soft Music (No Copyright)</span>
+              <span class="v-pill" style="border-color:rgba(56,228,217,.45);color:var(--cyan);background:rgba(56,228,217,.12);">NEW</span>
+            </h2>
+            <p class="card-sub">Bina alag karaoke download kiye soft ambient music add karein. Ye seedha exported reel me mix hota hai.</p>
+            <div class="pill-grid-5" id="ambientModeGrid">
+              <button class="pill-btn active" data-amb="off" type="button">Off</button>
+              <button class="pill-btn" data-amb="tanpura" type="button">Tanpura</button>
+              <button class="pill-btn" data-amb="piano" type="button">Piano</button>
+              <button class="pill-btn" data-amb="lofi" type="button">Lo-Fi</button>
+              <button class="pill-btn" data-amb="sufi" type="button">Sufi Pad</button>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Sur / Scale (Male ~C–E, Female ~F#–B)</span><span class="control-val" id="ambKeyVal">G</span></div>
+              <div class="scale-grid" id="ambientKeyGrid"></div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Ambient Music Volume</span><span class="control-val" id="ambVolVal">30%</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="ambVolSlider:-5" type="button">−</button>
+                <input id="ambVolSlider" type="range" min="0" max="100" step="1" value="30" />
+                <button class="step-btn" data-nudge="ambVolSlider:5" type="button">+</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <span class="control-head">Music Flow Speed</span>
+              <div class="pill-grid-3" id="ambientTempoGrid">
+                <button class="pill-btn" data-tempo="slow" type="button">Slow</button>
+                <button class="pill-btn active" data-tempo="medium" type="button">Medium</button>
+                <button class="pill-btn" data-tempo="flow" type="button">Flow</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Custom Karaoke MP3 Mix & Sync</h2>
+            <div class="control-row">
+              <div class="control-head"><span>Karaoke Volume</span><span class="control-val" id="karaokeVolVal">55%</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="karaokeVolSlider:-5" type="button">−</button>
+                <input id="karaokeVolSlider" type="range" min="0" max="150" step="1" value="55" />
+                <button class="step-btn" data-nudge="karaokeVolSlider:5" type="button">+</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Karaoke Start Offset (Sync)</span><span class="control-val" id="karaokeOffsetVal">0.00s</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" id="kOffsetMinusBtn" type="button">−</button>
+                <input id="karaokeOffsetSlider" type="range" min="-5" max="5" step="0.05" value="0" />
+                <button class="step-btn" id="kOffsetPlusBtn" type="button">+</button>
+              </div>
+              <button class="btn btn-sm" id="kOffsetZeroBtn" type="button" style="align-self:flex-start;">Reset 0.00s</button>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Fade In</span><span class="control-val" id="fadeInVal">0.5s</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="fadeInSlider:-0.1" type="button">−</button>
+                <input id="fadeInSlider" type="range" min="0" max="3" step="0.1" value="0.5" />
+                <button class="step-btn" data-nudge="fadeInSlider:0.1" type="button">+</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Fade Out</span><span class="control-val" id="fadeOutVal">1.0s</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="fadeOutSlider:-0.1" type="button">−</button>
+                <input id="fadeOutSlider" type="range" min="0" max="3" step="0.1" value="1.0" />
+                <button class="step-btn" data-nudge="fadeOutSlider:0.1" type="button">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: EFFECTS -->
+        <div class="tab-pane" id="tab-effects">
+          <div class="card">
+            <h2 class="card-title">Mood Presets (1-Tap Pro Look)</h2>
+            <div class="preset-grid" id="effectPresetGrid"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Motion & Voice-Reactive Lighting</h2>
+            <div class="control-row">
+              <div class="control-head"><span>Voice-Reactive Edge Glow</span><span class="control-val" id="reactiveGlowVal">60%</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="reactiveGlowSlider:-5" type="button">−</button>
+                <input id="reactiveGlowSlider" type="range" min="0" max="100" step="1" value="60" />
+                <button class="step-btn" data-nudge="reactiveGlowSlider:5" type="button">+</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <span class="control-head">Moving Spotlight</span>
+              <div class="pill-grid-4" id="spotlightGrid">
+                <button class="pill-btn" data-spot="off" type="button">Off</button>
+                <button class="pill-btn active" data-spot="warm" type="button">Warm</button>
+                <button class="pill-btn" data-spot="dual" type="button">Stage</button>
+                <button class="pill-btn" data-spot="halo" type="button">Halo</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <span class="control-head">Floating Particles (Face-Safe)</span>
+              <div class="pill-grid-4" id="particleGrid">
+                <button class="pill-btn" data-part="off" type="button">Off</button>
+                <button class="pill-btn active" data-part="bokeh" type="button">Bokeh</button>
+                <button class="pill-btn" data-part="sparkle" type="button">Sparkle</button>
+                <button class="pill-btn" data-part="mist" type="button">Mist</button>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <span>Face-Safe Zone (Particles chehre se door)</span>
+              <label class="switch"><input id="faceSafeParticlesToggle" type="checkbox" checked /><span class="slider-round"></span></label>
+            </div>
+            <div class="control-row">
+              <span class="control-head">Sound Visualizer</span>
+              <div class="pill-grid-4" id="vizGrid">
+                <button class="pill-btn" data-viz="off" type="button">Off</button>
+                <button class="pill-btn active" data-viz="bars" type="button">Bars</button>
+                <button class="pill-btn" data-viz="wave" type="button">Wave</button>
+                <button class="pill-btn" data-viz="halo" type="button">Ring</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">
+              <span>Face Framing & Blur Zoom-Out</span>
+              <button id="resetFrameBtn" class="chip-btn" type="button">Reset</button>
+            </h2>
+            <p class="card-sub">Zoom <strong>0.50×–0.99×</strong> karne par video ke peeche smooth blur background aa jata hai — sir (head) nahi katega.</p>
+            <div class="toggle-row">
+              <span>Auto Face Detect (supported browsers)</span>
+              <label class="switch"><input id="autoFaceToggle" type="checkbox" checked /><span class="slider-round"></span></label>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Soft Face Glow Light</span><span class="control-val" id="faceGlowVal">28%</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="faceGlowSlider:-5" type="button">−</button>
+                <input id="faceGlowSlider" type="range" min="0" max="100" step="1" value="28" />
+                <button class="step-btn" data-nudge="faceGlowSlider:5" type="button">+</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Zoom (0.50× = Fit + Blur BG)</span><span class="control-val" id="zoomVal">1.00×</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="zoomSlider:-0.05" type="button">−</button>
+                <input id="zoomSlider" type="range" min="0.5" max="2.2" step="0.01" value="1" />
+                <button class="step-btn" data-nudge="zoomSlider:0.05" type="button">+</button>
+              </div>
+              <div class="three-col">
+                <button class="btn btn-xs" id="zoomFitBtn" type="button">Fit Blur (0.85×)</button>
+                <button class="btn btn-xs" id="zoomNormalBtn" type="button">Normal (1.00×)</button>
+                <button class="btn btn-xs" id="zoomCloseBtn" type="button">Close (1.20×)</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Pan X (Left / Right)</span><span class="control-val" id="panXVal">0%</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="panXSlider:-0.05" type="button">−</button>
+                <input id="panXSlider" type="range" min="-1" max="1" step="0.01" value="0" />
+                <button class="step-btn" data-nudge="panXSlider:0.05" type="button">+</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Pan Y (Up / Down)</span><span class="control-val" id="panYVal">0%</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="panYSlider:-0.05" type="button">−</button>
+                <input id="panYSlider" type="range" min="-1" max="1" step="0.01" value="0" />
+                <button class="step-btn" data-nudge="panYSlider:0.05" type="button">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">
+              <span>Color Grading & Cinema Look</span>
+              <button id="resetColorBtn" class="chip-btn" type="button">Reset Color</button>
+            </h2>
+            <div class="control-row">
+              <div class="control-head"><span>Brightness</span><span class="control-val" id="brightVal">102%</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="brightSlider:-2" type="button">−</button>
+                <input id="brightSlider" type="range" min="70" max="140" step="1" value="102" />
+                <button class="step-btn" data-nudge="brightSlider:2" type="button">+</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Contrast</span><span class="control-val" id="contrastVal">108%</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="contrastSlider:-2" type="button">−</button>
+                <input id="contrastSlider" type="range" min="70" max="150" step="1" value="108" />
+                <button class="step-btn" data-nudge="contrastSlider:2" type="button">+</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Saturation</span><span class="control-val" id="satVal">112%</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="satSlider:-2" type="button">−</button>
+                <input id="satSlider" type="range" min="0" max="180" step="1" value="112" />
+                <button class="step-btn" data-nudge="satSlider:2" type="button">+</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Warm / Cool Tint</span><span class="control-val" id="warmVal">+15</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="warmSlider:-2" type="button">−</button>
+                <input id="warmSlider" type="range" min="-50" max="50" step="1" value="15" />
+                <button class="step-btn" data-nudge="warmSlider:2" type="button">+</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Cinematic Vignette</span><span class="control-val" id="vignetteVal">38%</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="vignetteSlider:-2" type="button">−</button>
+                <input id="vignetteSlider" type="range" min="0" max="90" step="1" value="38" />
+                <button class="step-btn" data-nudge="vignetteSlider:2" type="button">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: LYRICS -->
+        <div class="tab-pane" id="tab-lyrics">
+          <div class="card">
+            <h2 class="card-title">
+              <span>Hindi Lyrics Likhein / Paste Karein</span>
+              <button id="clearAllLyricsBtn" class="chip-btn" type="button" style="color:#ff99a5;border-color:rgba(255,85,102,.35);">Clear All</button>
+            </h2>
+            <p class="card-sub">Har line alag row me likhein. Clipped sweep animation se Hindi matras bilkul nahi tootengi.</p>
+            <textarea id="lyricsPasteBox" placeholder="Yahan apne song ki Hindi lines paste karein (har line alag)..."></textarea>
+            <div class="three-col">
+              <button id="loadLyricsBtn" class="btn btn-primary btn-sm" type="button">Load Lines</button>
+              <button id="autoDistributeBtn" class="btn btn-sm" type="button">Auto Timing</button>
+              <label class="btn btn-sm" style="margin:0;cursor:pointer;">
+                .LRC / .SRT
+                <input id="lrcInput" type="file" accept=".lrc,.srt,.txt" style="display:none;" />
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">
+              <span>Tap-to-Sync (Exact Timing)</span>
+              <span id="syncProgressBadge" style="font-size:11px;color:var(--gold);">Ready</span>
+            </h2>
+            <p class="card-sub">Play dabakar jaise hi aap agli line gaayein, neeche wala button tap karein. Har line ke <strong>Start</strong> aur <strong>End</strong> time alag se bhi adjust ho sakte hain.</p>
+            <button id="tapSyncBtn" class="btn btn-sync" type="button">Play & Sync Line 1</button>
+            <div class="two-col">
+              <button id="resetSyncBtn" class="btn btn-sm" type="button">Sync Restart</button>
+              <button id="addLyricLineBtn" class="btn btn-sm" type="button">+ New Line</button>
+            </div>
+            <div class="lyrics-list" id="lyricsList"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Hindi Caption Font, Color & Effect</h2>
+            <div class="control-row">
+              <label class="control-head" for="capFontSelect"><span>Font Style</span></label>
+              <select id="capFontSelect">
+                <option value="'Mukta', sans-serif" selected>Mukta Bold (Reels Best)</option>
+                <option value="'Noto Sans Devanagari', sans-serif">Noto Sans Devanagari</option>
+                <option value="'Rozha One', serif">Rozha One (Royal Hindi)</option>
+                <option value="'Hind', sans-serif">Hind Clean</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <label class="control-head" for="capAnimSelect"><span>Caption Effect</span></label>
+              <select id="capAnimSelect">
+                <option value="sweep" selected>Color Sweep (Karaoke)</option>
+                <option value="glow">Neon Glow Pop</option>
+                <option value="pill">Cinema Pill Slide</option>
+                <option value="fade">Royal Soft Fade</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <span class="control-head">Color Theme</span>
+              <div class="color-grid" id="capColorSwatches"></div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Font Size</span><span class="control-val" id="capSizeVal">42px</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="capSizeSlider:-2" type="button">−</button>
+                <input id="capSizeSlider" type="range" min="26" max="68" step="1" value="42" />
+                <button class="step-btn" data-nudge="capSizeSlider:2" type="button">+</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Vertical Position</span><span class="control-val" id="capYVal">70%</span></div>
+              <div class="slider-wrap">
+                <button class="step-btn" data-nudge="capYSlider:-2" type="button">−</button>
+                <input id="capYSlider" type="range" min="18" max="86" step="1" value="70" />
+                <button class="step-btn" data-nudge="capYSlider:2" type="button">+</button>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <span>Show Hindi Captions</span>
+              <label class="switch"><input id="showCapsToggle" type="checkbox" checked /><span class="slider-round"></span></label>
+            </div>
+            <div class="toggle-row">
+              <span>Word Glow & Dark Outline</span>
+              <label class="switch"><input id="capShadowToggle" type="checkbox" checked /><span class="slider-round"></span></label>
+            </div>
+          </div>
+
+          <!-- Optional future AI Transcription Endpoint Hook -->
+          <details class="addon-details">
+            <summary>
+              <span>AI Auto-Lyrics Connector (Optional Future Setup)</span>
+              <span style="color:var(--muted);font-size:11px;">Expand ▾</span>
+            </summary>
+            <div class="addon-body">
+              <p class="card-sub">Bina server API ke pure HTML file song se Hindi lyrics nahi nikal sakti. Agar future me aap Cloudflare Worker (Whisper / Gemini API) banayein, to uska HTTPS URL yahan paste karke auto-lyrics chala sakte hain.</p>
+              <input id="aiEndpointInput" type="url" placeholder="https://your-worker.workers.dev/transcribe" />
+              <div class="two-col">
+                <button id="saveAiEndpointBtn" class="btn btn-sm btn-cyan" type="button">Save URL</button>
+                <button id="runAiTranscribeBtn" class="btn btn-sm" type="button">Auto Generate</button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- TAB 5: EXPORT -->
+        <div class="tab-pane" id="tab-export">
+          <div class="card">
+            <h2 class="card-title">Instagram Reel Export</h2>
+            <div class="info-box" id="codecInfoBox">Format check ho raha hai...</div>
+            <div class="two-col">
+              <div class="control-row">
+                <label class="control-head" for="exportQualitySelect"><span>Quality</span></label>
+                <select id="exportQualitySelect">
+                  <option value="540">540×960 Lite (Fast)</option>
+                  <option value="720" selected>720×1280 HD (Best)</option>
+                  <option value="1080">1080×1920 Full HD</option>
+                </select>
+              </div>
+              <div class="control-row">
+                <label class="control-head" for="exportFpsSelect"><span>Frame Rate</span></label>
+                <select id="exportFpsSelect">
+                  <option value="24">24 FPS (Light)</option>
+                  <option value="30" selected>30 FPS (Smooth)</option>
+                </select>
+              </div>
+            </div>
+            <div class="warn-box">Export real-time me chalta hai (jaise 30 sec Reel ≈ 30–38 sec). Export ke dauran phone ki screen ON rakhein aur app switch na karein.</div>
+            <button id="startExportBtn" class="btn btn-primary" type="button">Export 9:16 Reel</button>
+
+            <div id="exportProgressWrap" style="display:none;flex-direction:column;gap:6px;">
+              <div class="control-head">
+                <span id="exportStatusText">Exporting...</span>
+                <span class="control-val" id="exportPctText">0%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" id="exportProgressFill"></div></div>
+              <button id="cancelExportBtn" class="btn btn-danger btn-sm" type="button" style="align-self:flex-start;">Cancel Export</button>
+            </div>
+
+            <div class="export-result" id="exportResultBox">
+              <div class="export-result-head">
+                <span>✓ Reel Ready Hai!</span>
+                <span class="export-meta-pill" id="exportMetaPill">MP4 • 0.0 MB</span>
+              </div>
+              <div class="export-video-frame">
+                <video id="exportedVideoPreview" controls playsinline preload="metadata"></video>
+              </div>
+              <div class="two-col">
+                <a id="downloadReelLink" class="btn btn-primary" download="surreel-v2.mp4">Download Video</a>
+                <button id="shareReelBtn" class="btn" type="button">Share / Save</button>
+              </div>
+              <div id="webmTipBox" class="warn-box" style="display:none;">Aapke browser ne <strong>WebM</strong> format export kiya hai. Agar Instagram WebM accept na kare, to VN / InShot / CapCut me ek baar MP4 save kar lein.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Reel Cover Photo & Safe Reset</h2>
+            <div class="two-col">
+              <button id="saveCoverBtn" class="btn" type="button">Save Cover JPG</button>
+              <button id="resetAllBtn" class="btn btn-danger" type="button">Reset Studio</button>
+            </div>
+            <p class="card-sub">Aapki Hindi lyrics, timings, scale aur mood settings phone me auto-save rehti hain.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation with Crisp SVG Icons -->
+    <nav class="bottom-nav" aria-label="Editor tabs">
+      <button class="nav-btn active" data-tab="media" type="button">
+        <svg class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 12h20"/></svg>
+        <span>Media</span>
+      </button>
+      <button class="nav-btn" data-tab="audio" type="button">
+        <svg class="ico-svg" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+        <span>Audio</span>
+      </button>
+      <button class="nav-btn" data-tab="effects" type="button">
+        <svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/><path d="M19 3v3M20.5 4.5h-3"/></svg>
+        <span>Effects</span>
+      </button>
+      <button class="nav-btn" data-tab="lyrics" type="button">
+        <svg class="ico-svg" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Lyrics</span>
+      </button>
+      <button class="nav-btn" data-tab="export" type="button">
+        <svg class="ico-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Export</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Confirmation Modal (Reset Studio) -->
+  <div class="modal-backdrop" id="resetModal">
+    <div class="modal-card">
+      <h3>Studio Reset Karein?</h3>
+      <p>Isse aapki saved Hindi lyrics, timings, ambient scale aur saari slider settings default pe reset ho jayengi.</p>
+      <div class="modal-actions">
+        <button id="confirmResetBtn" class="btn btn-danger" type="button">Haan, Sab Reset Karein</button>
+        <button id="cancelResetBtn" class="btn" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Demo Lyrics Warning Modal before Export -->
+  <div class="modal-backdrop" id="demoExportModal">
+    <div class="modal-card">
+      <h3>Abhi Demo Lyrics On Hain!</h3>
+      <p>Video pe abhi sample lines (<em>"ख़ामोश रातों में..."</em>) chal rahi hain. Export karne se pehle aap kya karna chahte hain?</p>
+      <div class="modal-actions">
+        <button id="modalEditLyricsBtn" class="btn btn-primary" type="button">Lyrics Badlein</button>
+        <button id="modalExportNoCapsBtn" class="btn btn-cyan" type="button">Bina Captions Export Karein</button>
+        <button id="modalExportAnywayBtn" class="btn" type="button">Phir Bhi Export Karein</button>
+        <button id="modalCloseDemoBtn" class="btn btn-sm" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* Polyfill roundRect for older mobile browsers */
+      if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+          const rad = Math.max(0, Math.min(Array.isArray(r) ? r[0] : (r || 0), Math.abs(w) / 2, Math.abs(h) / 2));
+          this.moveTo(x + rad, y);
+          this.arcTo(x + w, y, x + w, y + h, rad);
+          this.arcTo(x + w, y + h, x, y + h, rad);
+          this.arcTo(x, y + h, x, y, rad);
+          this.arcTo(x, y, x + w, y, rad);
+          this.closePath();
+          return this;
+        };
+      }
+
+      /* =========================================================
+         1. CONFIG, PRESETS & STATE (v2 Clean Storage)
+         ========================================================= */
+      const STORAGE_KEY = "surreel_studio_v2_state";
+
+      const DEMO_LYRICS = [
+        { text: "ख़ामोश रातों में एक धुन सी जागे", start: 0.3, end: 4.0 },
+        { text: "हर साँस में तेरा ही नाम सा लागे", start: 4.0, end: 7.8 },
+        { text: "सुर ये हवाओं में बहने लगे हैं", start: 7.8, end: 11.4 },
+        { text: "दिल की दुआएँ अब गाने लगे हैं", start: 11.4, end: 14.8 }
+      ];
+
+      const KEYS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+      const COLOR_THEMES = [
+        { id: "gold", label: "Gold", base: "#ffffff", accent: "#ffd166", accent2: "#ff8c42", glow: "rgba(255, 196, 61, 0.9)" },
+        { id: "rose", label: "Rose", base: "#fff5f8", accent: "#ff5c8a", accent2: "#ffbe0b", glow: "rgba(255, 92, 138, 0.95)" },
+        { id: "cyan", label: "Cyan", base: "#eefcff", accent: "#38e4d9", accent2: "#60a5fa", glow: "rgba(56, 228, 217, 0.92)" },
+        { id: "saffron", label: "Saffron", base: "#fffaf0", accent: "#ff9f1c", accent2: "#ffe66d", glow: "rgba(255, 159, 28, 0.95)" },
+        { id: "mint", label: "Mint", base: "#f4fff9", accent: "#34d399", accent2: "#a7f3d0", glow: "rgba(52, 211, 153, 0.9)" },
+        { id: "white", label: "White", base: "rgba(255,255,255,0.65)", accent: "#ffffff", accent2: "#f5b942", glow: "rgba(255, 255, 255, 0.85)" }
+      ];
+
+      const MOOD_PRESETS = [
+        {
+          id: "original",
+          name: "Original",
+          swatch: "linear-gradient(135deg,#94a3b8,#334155)",
+          values: {
+            brightness: 100, contrast: 100, saturation: 100, warm: 0, vignette: 14,
+            reactiveGlow: 16, spotlight: "off", particles: "off", viz: "off", faceGlow: 8,
+            reverbPreset: "room", reverbMix: 10, delayMix: 0, eqLow: 0, eqMid: 1, eqHigh: 1,
+            capAnim: "fade", colorTheme: "white", glowHex: "#f5f5f8"
+          }
+        },
+        {
+          id: "romantic",
+          name: "Romantic Lo-Fi",
+          swatch: "linear-gradient(135deg,#ff758c,#ffd194)",
+          values: {
+            brightness: 104, contrast: 108, saturation: 112, warm: 18, vignette: 36,
+            reactiveGlow: 58, spotlight: "warm", particles: "bokeh", viz: "bars", faceGlow: 28,
+            reverbPreset: "studio", reverbMix: 24, delayMix: 10, eqLow: 2, eqMid: 3, eqHigh: 2.5,
+            capAnim: "sweep", colorTheme: "gold", glowHex: "#ff9e7d"
+          }
+        },
+        {
+          id: "sufi",
+          name: "Sufi Gold",
+          swatch: "linear-gradient(135deg,#d97706,#fef08a)",
+          values: {
+            brightness: 98, contrast: 115, saturation: 116, warm: 30, vignette: 50,
+            reactiveGlow: 68, spotlight: "halo", particles: "sparkle", viz: "halo", faceGlow: 34,
+            reverbPreset: "sufi", reverbMix: 40, delayMix: 18, eqLow: 3, eqMid: 2.5, eqHigh: 2,
+            capAnim: "sweep", colorTheme: "saffron", glowHex: "#f5b942"
+          }
+        },
+        {
+          id: "acoustic",
+          name: "Sad Acoustic",
+          swatch: "linear-gradient(135deg,#0f766e,#64748b)",
+          values: {
+            brightness: 95, contrast: 114, saturation: 80, warm: -22, vignette: 52,
+            reactiveGlow: 48, spotlight: "off", particles: "mist", viz: "wave", faceGlow: 24,
+            reverbPreset: "hall", reverbMix: 34, delayMix: 12, eqLow: 1.5, eqMid: 3.5, eqHigh: 2.5,
+            capAnim: "fade", colorTheme: "cyan", glowHex: "#38bdf8"
+          }
+        },
+        {
+          id: "concert",
+          name: "Live Stage",
+          swatch: "linear-gradient(135deg,#7c3aed,#ec4899)",
+          values: {
+            brightness: 102, contrast: 118, saturation: 126, warm: -6, vignette: 42,
+            reactiveGlow: 85, spotlight: "dual", particles: "sparkle", viz: "bars", faceGlow: 30,
+            reverbPreset: "hall", reverbMix: 30, delayMix: 14, eqLow: 2.5, eqMid: 3.5, eqHigh: 3,
+            capAnim: "glow", colorTheme: "rose", glowHex: "#ff5c8a"
+          }
+        },
+        {
+          id: "golden",
+          name: "Golden Hour",
+          swatch: "linear-gradient(135deg,#ea580c,#fbbf24)",
+          values: {
+            brightness: 107, contrast: 110, saturation: 120, warm: 34, vignette: 32,
+            reactiveGlow: 54, spotlight: "warm", particles: "bokeh", viz: "wave", faceGlow: 36,
+            reverbPreset: "studio", reverbMix: 22, delayMix: 8, eqLow: 2, eqMid: 2.5, eqHigh: 2.5,
+            capAnim: "pill", colorTheme: "gold", glowHex: "#ffb703"
+          }
+        }
+      ];
+
+      const DEFAULT_STATE = {
+        activePreset: "romantic",
+        stageMode: "big",
+        showSafeZone: true,
+        slidersLocked: false,
+        trimStart: 0,
+        trimEnd: 15,
+        watermark: "",
+        songTitle: "",
+        outroEnabled: true,
+        outroText: "Follow for more songs ♪",
+        noiseClean: 40,
+        voiceVol: 112,
+        compressor: true,
+        eqLow: 2,
+        eqMid: 3,
+        eqHigh: 2.5,
+        reverbPreset: "studio",
+        reverbMix: 24,
+        delayMix: 10,
+        ambientMode: "off",
+        ambientKey: "G",
+        ambientVol: 30,
+        ambientTempo: "medium",
+        karaokeVol: 55,
+        karaokeOffset: 0,
+        fadeIn: 0.5,
+        fadeOut: 1.0,
+        reactiveGlow: 60,
+        spotlight: "warm",
+        particles: "bokeh",
+        faceSafeParticles: true,
+        viz: "bars",
+        autoFace: true,
+        faceGlow: 28,
+        zoom: 1.0,
+        panX: 0,
+        panY: 0,
+        brightness: 102,
+        contrast: 108,
+        saturation: 112,
+        warm: 15,
+        vignette: 38,
+        glowHex: "#ff9e7d",
+        showCaps: true,
+        usingDemoLyrics: true,
+        capFont: "'Mukta', sans-serif",
+        capAnim: "sweep",
+        colorTheme: "gold",
+        capSize: 42,
+        capY: 70,
+        capShadow: true,
+        lyrics: DEMO_LYRICS.map(l => ({ ...l })),
+        aiEndpoint: "",
+        exportQuality: 720,
+        exportFps: 30
+      };
+
+      const state = loadState();
+      const runtime = {
+        hasVideo: false,
+        hasKaraoke: false,
+        videoFile: null,
+        videoUrl: null,
+        karaokeUrl: null,
+        duration: 15,
+        isPlaying: false,
+        isExporting: false,
+        exportBlob: null,
+        exportUrl: null,
+        exportExt: "mp4",
+        demoClock: 0,
+        lastRafTs: 0,
+        voiceEnergy: 0,
+        smoothEnergy: 0,
+        faceX: 0.5,
+        faceY: 0.34,
+        targetFaceX: 0.5,
+        targetFaceY: 0.34,
+        lastFaceDetectTs: 0,
+        faceDetector: null,
+        faceDetectBusy: false,
+        syncIndex: 0,
+        outroPhase: 0,
+        wakeLock: null,
+        dragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        dragPanX: 0,
+        dragPanY: 0,
+        mediaRecorder: null,
+        exportChunks: [],
+        exportCancel: false,
+        activePlugins: [],
+        customTranscriber: null
+      };
+
+      function structuredCloneSafe(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredCloneSafe(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          const merged = { ...structuredCloneSafe(DEFAULT_STATE), ...parsed };
+          if (!Array.isArray(merged.lyrics)) merged.lyrics = [];
+          return merged;
+        } catch {
+          return structuredCloneSafe(DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      /* =========================================================
+         2. DOM & HELPERS
+         ========================================================= */
+      const $ = (id) => document.getElementById(id);
+      const videoEl = $("videoEl");
+      const karaokeEl = $("karaokeEl");
+      const canvas = $("previewCanvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const canvasWrap = $("canvasWrap");
+
+      const bgBlurCanvas = document.createElement("canvas");
+      bgBlurCanvas.width = 64;
+      bgBlurCanvas.height = 114;
+      const bgBlurCtx = bgBlurCanvas.getContext("2d");
+
+      const PLAY_SVG = '<svg class="ico-svg" viewBox="0 0 24 24" style="fill:currentColor;stroke:none;"><polygon points="6,4 20,12 6,20"/></svg>';
+      const PAUSE_SVG = '<svg class="ico-svg" viewBox="0 0 24 24" style="fill:currentColor;stroke:none;"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+
+      let toastTimer = null;
+      function showToast(msg, ms = 2600) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Number.isFinite(sec) ? sec : 0);
+        const m = Math.floor(s / 60);
+        const r = Math.floor(s % 60);
+        return `${m}:${String(r).padStart(2, "0")}`;
+      }
+
+      function clamp(v, min, max) {
+        return Math.min(max, Math.max(min, v));
+      }
+
+      function keyToFreq(keyName, octave = 3) {
+        const idx = Math.max(0, KEYS.indexOf(keyName));
+        const midi = (octave + 1) * 12 + idx;
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      function refreshDemoBanner() {
+        const show = runtime.hasVideo && state.usingDemoLyrics && state.showCaps && state.lyrics.length > 0;
+        $("demoLyricsBanner").style.display = show ? "flex" : "none";
+      }
+
+      /* =========================================================
+         3. AUDIO ENGINE (Studio Voice Chain + Ambient Pad Bus)
+         ========================================================= */
+      const AudioEngine = {
+        ctx: null,
+        initialized: false,
+        videoSrc: null,
+        karaokeSrc: null,
+        voiceHP: null,
+        voiceLP: null,
+        eqLow: null,
+        eqMid: null,
+        eqHigh: null,
+        comp: null,
+        gateGain: null,
+        voiceGain: null,
+        voiceAnalyser: null,
+        reverbSend: null,
+        convolver: null,
+        reverbBuffers: {},
+        delaySend: null,
+        delayNode: null,
+        delayLP: null,
+        delayFB: null,
+        delayWet: null,
+        karaokeGain: null,
+        ambientGain: null,
+        masterGain: null,
+        masterAnalyser: null,
+        exportDest: null,
+        voiceTimeBuf: null,
+        vizFreqBuf: null,
+        currentGate: 1,
+
+        init() {
+          if (this.initialized) return true;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) {
+            showToast("Browser Web Audio support nahi karta.");
+            return false;
+          }
+          try {
+            const ac = new AC();
+            this.ctx = ac;
+
+            this.voiceHP = ac.createBiquadFilter();
+            this.voiceHP.type = "highpass";
+            this.voiceHP.Q.value = 0.7;
+
+            this.voiceLP = ac.createBiquadFilter();
+            this.voiceLP.type = "lowpass";
+            this.voiceLP.Q.value = 0.6;
+
+            this.eqLow = ac.createBiquadFilter();
+            this.eqLow.type = "lowshelf";
+            this.eqLow.frequency.value = 220;
+
+            this.eqMid = ac.createBiquadFilter();
+            this.eqMid.type = "peaking";
+            this.eqMid.frequency.value = 2800;
+            this.eqMid.Q.value = 1.05;
+
+            this.eqHigh = ac.createBiquadFilter();
+            this.eqHigh.type = "highshelf";
+            this.eqHigh.frequency.value = 8200;
+
+            this.comp = ac.createDynamicsCompressor();
+            this.comp.attack.value = 0.008;
+            this.comp.release.value = 0.16;
+            this.comp.knee.value = 18;
+
+            this.gateGain = ac.createGain();
+            this.gateGain.gain.value = 1;
+            this.voiceGain = ac.createGain();
+
+            this.voiceAnalyser = ac.createAnalyser();
+            this.voiceAnalyser.fftSize = 256;
+            this.voiceTimeBuf = new Uint8Array(this.voiceAnalyser.fftSize);
+
+            this.reverbSend = ac.createGain();
+            this.convolver = ac.createConvolver();
+
+            this.delaySend = ac.createGain();
+            this.delayNode = ac.createDelay(1.0);
+            this.delayNode.delayTime.value = 0.28;
+            this.delayLP = ac.createBiquadFilter();
+            this.delayLP.type = "lowpass";
+            this.delayLP.frequency.value = 3200;
+            this.delayFB = ac.createGain();
+            this.delayWet = ac.createGain();
+
+            this.karaokeGain = ac.createGain();
+            this.ambientGain = ac.createGain();
+            this.ambientGain.gain.value = 0;
+
+            this.masterGain = ac.createGain();
+            this.masterGain.gain.value = 1;
+
+            this.masterAnalyser = ac.createAnalyser();
+            this.masterAnalyser.fftSize = 128;
+            this.masterAnalyser.smoothingTimeConstant = 0.78;
+            this.vizFreqBuf = new Uint8Array(this.masterAnalyser.frequencyBinCount);
+
+            this.exportDest = ac.createMediaStreamDestination();
+
+            this.videoSrc = ac.createMediaElementSource(videoEl);
+            this.karaokeSrc = ac.createMediaElementSource(karaokeEl);
+
+            this.videoSrc.connect(this.voiceHP);
+            this.voiceHP.connect(this.voiceLP);
+            this.voiceLP.connect(this.eqLow);
+            this.eqLow.connect(this.eqMid);
+            this.eqMid.connect(this.eqHigh);
+            this.eqHigh.connect(this.comp);
+            this.comp.connect(this.gateGain);
+            this.gateGain.connect(this.voiceGain);
+
+            this.voiceGain.connect(this.voiceAnalyser);
+            this.voiceGain.connect(this.masterGain);
+
+            this.voiceGain.connect(this.reverbSend);
+            this.reverbSend.connect(this.convolver);
+            this.convolver.connect(this.masterGain);
+
+            this.voiceGain.connect(this.delaySend);
+            this.delaySend.connect(this.delayNode);
+            this.delayNode.connect(this.delayLP);
+            this.delayLP.connect(this.delayFB);
+            this.delayFB.connect(this.delayNode);
+            this.delayLP.connect(this.delayWet);
+            this.delayWet.connect(this.masterGain);
+
+            this.karaokeSrc.connect(this.karaokeGain);
+            this.karaokeGain.connect(this.masterGain);
+
+            this.ambientGain.connect(this.masterGain);
+
+            this.masterGain.connect(this.masterAnalyser);
+            this.masterAnalyser.connect(ac.destination);
+            this.masterAnalyser.connect(this.exportDest);
+
+            this.initialized = true;
+            this.applyParams();
+            return true;
+          } catch (err) {
+            console.error("AudioEngine init error:", err);
+            showToast("Audio mixer start nahi ho paya.");
+            return false;
+          }
+        },
+
+        async resume() {
+          if (!this.initialized && !this.init()) return;
+          if (this.ctx && this.ctx.state === "suspended") {
+            try { await this.ctx.resume(); } catch {}
+          }
+        },
+
+        getImpulse(preset) {
+          const specs = {
+            room: { dur: 0.62, decay: 2.9, lp: 4400 },
+            studio: { dur: 1.2, decay: 2.4, lp: 5800 },
+            hall: { dur: 2.3, decay: 2.1, lp: 4700 },
+            sufi: { dur: 3.3, decay: 1.75, lp: 3900 }
+          };
+          const s = specs[preset];
+          if (!s || !this.ctx) return null;
+          if (this.reverbBuffers[preset]) return this.reverbBuffers[preset];
+
+          const sr = this.ctx.sampleRate;
+          const len = Math.floor(sr * s.dur);
+          const buf = this.ctx.createBuffer(2, len, sr);
+          for (let ch = 0; ch < 2; ch++) {
+            const data = buf.getChannelData(ch);
+            let last = 0;
+            const alpha = clamp((s.lp / sr) * 2.5, 0.08, 0.85);
+            for (let i = 0; i < len; i++) {
+              const t = i / len;
+              const white = Math.random() * 2 - 1;
+              last = last + alpha * (white - last);
+              const env = Math.pow(1 - t, s.decay) * (i < sr * 0.012 ? i / (sr * 0.012) : 1);
+              data[i] = last * env * 0.62;
+            }
+          }
+          this.reverbBuffers[preset] = buf;
+          return buf;
+        },
+
+        applyParams() {
+          if (!this.initialized || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const nc = state.noiseClean / 100;
+
+          this.voiceHP.frequency.setTargetAtTime(65 + nc * 115, now, 0.04);
+          this.voiceLP.frequency.setTargetAtTime(16500 - nc * 6500, now, 0.04);
+
+          this.eqLow.gain.setTargetAtTime(state.eqLow, now, 0.04);
+          this.eqMid.gain.setTargetAtTime(state.eqMid, now, 0.04);
+          this.eqHigh.gain.setTargetAtTime(state.eqHigh, now, 0.04);
+
+          if (state.compressor) {
+            this.comp.threshold.setTargetAtTime(-20, now, 0.04);
+            this.comp.ratio.setTargetAtTime(3.6, now, 0.04);
+          } else {
+            this.comp.threshold.setTargetAtTime(0, now, 0.04);
+            this.comp.ratio.setTargetAtTime(1, now, 0.04);
+          }
+
+          this.voiceGain.gain.setTargetAtTime(state.voiceVol / 100, now, 0.03);
+          this.karaokeGain.gain.setTargetAtTime(runtime.hasKaraoke ? state.karaokeVol / 100 : 0, now, 0.03);
+          this.ambientGain.gain.setTargetAtTime(state.ambientMode !== "off" ? (state.ambientVol / 100) * 0.55 : 0, now, 0.08);
+
+          if (state.reverbPreset === "off" || state.reverbMix <= 0) {
+            this.reverbSend.gain.setTargetAtTime(0, now, 0.04);
+          } else {
+            const imp = this.getImpulse(state.reverbPreset);
+            if (imp && this.convolver.buffer !== imp) this.convolver.buffer = imp;
+            this.reverbSend.gain.setTargetAtTime((state.reverbMix / 100) * 0.9, now, 0.04);
+          }
+
+          const dMix = state.delayMix / 100;
+          this.delaySend.gain.setTargetAtTime(dMix > 0 ? 1 : 0, now, 0.04);
+          this.delayWet.gain.setTargetAtTime(dMix * 0.72, now, 0.04);
+          this.delayFB.gain.setTargetAtTime(0.18 + dMix * 0.35, now, 0.04);
+        },
+
+        updateAnalysisAndGate(tSec) {
+          let rawVoice = 0;
+          const activePlay = runtime.isPlaying || runtime.isExporting;
+          if (this.initialized && activePlay) {
+            if (this.voiceAnalyser && runtime.hasVideo) {
+              this.voiceAnalyser.getByteTimeDomainData(this.voiceTimeBuf);
+              let sum = 0;
+              for (let i = 0; i < this.voiceTimeBuf.length; i++) {
+                const v = (this.voiceTimeBuf[i] - 128) / 128;
+                sum += v * v;
+              }
+              const rms = Math.sqrt(sum / this.voiceTimeBuf.length);
+              rawVoice = clamp(rms * 3.8, 0, 1);
+
+              const nc = state.noiseClean / 100;
+              if (nc > 0.08 && this.ctx) {
+                const thresh = 0.015 + nc * 0.072;
+                const floor = 1 - nc * 0.85;
+                const target = rms >= thresh ? 1.0 : clamp(floor, 0.14, 1);
+                const tau = target > this.currentGate ? 0.018 : 0.14;
+                this.currentGate = target;
+                this.gateGain.gain.setTargetAtTime(target, this.ctx.currentTime, tau);
+              } else if (this.ctx) {
+                this.gateGain.gain.setTargetAtTime(1.0, this.ctx.currentTime, 0.05);
+              }
+            } else {
+              rawVoice = clamp(0.28 + Math.sin(tSec * 4.1) * 0.22 + Math.sin(tSec * 9.3) * 0.12, 0.08, 0.86);
+            }
+
+            if (this.masterAnalyser) {
+              this.masterAnalyser.getByteFrequencyData(this.vizFreqBuf);
+            }
+
+            const dur = Math.max(0.5, state.trimEnd - state.trimStart);
+            const rel = tSec - state.trimStart;
+            let env = 1;
+            if (state.fadeIn > 0 && rel < state.fadeIn) env = clamp(rel / state.fadeIn, 0, 1);
+            if (state.fadeOut > 0 && rel > dur - state.fadeOut) env = Math.min(env, clamp((dur - rel) / state.fadeOut, 0, 1));
+            if (runtime.outroPhase > 0) env = 0;
+            this.masterGain.gain.setTargetAtTime(env, this.ctx.currentTime, 0.03);
+          }
+
+          runtime.voiceEnergy = rawVoice;
+          const speed = rawVoice > runtime.smoothEnergy ? 0.34 : 0.12;
+          runtime.smoothEnergy += (rawVoice - runtime.smoothEnergy) * speed;
+          $("vuFill").style.width = `${Math.round(runtime.smoothEnergy * 100)}%`;
+        }
+      };
+
+      /* =========================================================
+         4. BUILT-IN AMBIENT MUSIC ENGINE (Copyright-Free!)
+         ========================================================= */
+      const AmbientEngine = {
+        timer: null,
+        stepIdx: 0,
+        activeNodes: [],
+
+        tempoMs() {
+          if (state.ambientTempo === "slow") return 1800;
+          if (state.ambientTempo === "flow") return 950;
+          return 1350;
+        },
+
+        stop() {
+          if (this.timer) {
+            clearInterval(this.timer);
+            this.timer = null;
+          }
+          if (AudioEngine.ctx && AudioEngine.ambientGain) {
+            const now = AudioEngine.ctx.currentTime;
+            AudioEngine.ambientGain.gain.setTargetAtTime(0, now, 0.12);
+          }
+          for (const n of this.activeNodes) {
+            try { n.stop(); } catch {}
+            try { n.disconnect(); } catch {}
+          }
+          this.activeNodes = [];
+        },
+
+        start() {
+          this.stop();
+          if (state.ambientMode === "off" || !AudioEngine.initialized || !AudioEngine.ctx) return;
+          AudioEngine.applyParams();
+          this.stepIdx = 0;
+          this.triggerStep();
+          this.timer = setInterval(() => {
+            if ((!runtime.isPlaying && !runtime.isExporting) || runtime.outroPhase > 0 || state.ambientMode === "off") {
+              this.stop();
+              return;
+            }
+            this.triggerStep();
+          }, state.ambientMode === "tanpura" ? this.tempoMs() : this.tempoMs() * 2.4);
+        },
+
+        restartIfPlaying() {
+          if (runtime.isPlaying || runtime.isExporting) {
+            if (state.ambientMode === "off") this.stop();
+            else this.start();
+          }
+        },
+
+        spawnTone({ freq, type = "sine", dur = 2.6, attack = 0.08, gain = 0.18, lpFreq = 1200, detune = 0 }) {
+          const ac = AudioEngine.ctx;
+          if (!ac || !AudioEngine.ambientGain) return;
+          const now = ac.currentTime;
+
+          const osc = ac.createOscillator();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (detune) osc.detune.setValueAtTime(detune, now);
+
+          const flt = ac.createBiquadFilter();
+          flt.type = "lowpass";
+          flt.frequency.setValueAtTime(lpFreq, now);
+          flt.Q.value = 1.0;
+
+          const env = ac.createGain();
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), now + attack);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          osc.connect(flt);
+          flt.connect(env);
+          env.connect(AudioEngine.ambientGain);
+
+          osc.start(now);
+          osc.stop(now + dur + 0.08);
+          this.activeNodes.push(osc);
+          setTimeout(() => {
+            const idx = this.activeNodes.indexOf(osc);
+            if (idx > -1) this.activeNodes.splice(idx, 1);
+            try { osc.disconnect(); flt.disconnect(); env.disconnect(); } catch {}
+          }, (dur + 0.25) * 1000);
+        },
+
+        triggerStep() {
+          const root = keyToFreq(state.ambientKey, 3);
+          const mode = state.ambientMode;
+
+          if (mode === "tanpura") {
+            const notes = [
+              { f: root * 0.75, g: 0.24, lp: 920 },
+              { f: root, g: 0.22, lp: 1050 },
+              { f: root, g: 0.2, lp: 1120 },
+              { f: root * 0.5, g: 0.28, lp: 740 }
+            ];
+            const n = notes[this.stepIdx % 4];
+            const dur = (this.tempoMs() / 1000) * 3.8;
+            this.spawnTone({ freq: n.f, type: "sawtooth", dur, attack: 0.14, gain: n.g * 0.42, lpFreq: n.lp });
+            this.spawnTone({ freq: n.f * 2, type: "triangle", dur: dur * 0.85, attack: 0.18, gain: n.g * 0.22, lpFreq: n.lp * 1.3, detune: 3 });
+          } else if (mode === "piano") {
+            const chords = [
+              [0, 4, 7, 11],
+              [9, 12, 16, 19],
+              [5, 9, 12, 16],
+              [7, 11, 14, 19]
+            ];
+            const c = chords[this.stepIdx % chords.length];
+            const dur = (this.tempoMs() * 2.6) / 1000;
+            c.forEach((semi, idx) => {
+              const f = root * Math.pow(2, semi / 12);
+              this.spawnTone({ freq: f, type: "triangle", dur, attack: 0.06 + idx * 0.05, gain: 0.14, lpFreq: 1100 });
+              this.spawnTone({ freq: f * 0.5, type: "sine", dur, attack: 0.2, gain: idx === 0 ? 0.16 : 0.05, lpFreq: 600 });
+            });
+          } else if (mode === "lofi") {
+            const chords = [
+              [0, 3, 7, 10],
+              [8, 12, 15, 19],
+              [5, 8, 12, 15],
+              [7, 10, 14, 17]
+            ];
+            const c = chords[this.stepIdx % chords.length];
+            const dur = (this.tempoMs() * 2.8) / 1000;
+            c.forEach((semi, i) => {
+              const f = root * Math.pow(2, semi / 12);
+              this.spawnTone({ freq: f, type: "sine", dur, attack: 0.35, gain: 0.14, lpFreq: 780, detune: (i - 1.5) * 3.5 });
+              if (i === 0) this.spawnTone({ freq: f * 0.5, type: "triangle", dur, attack: 0.4, gain: 0.13, lpFreq: 420 });
+            });
+          } else if (mode === "sufi") {
+            const chords = [
+              [0, 7, 12],
+              [-2, 5, 12],
+              [-4, 3, 10],
+              [-5, 2, 7]
+            ];
+            const c = chords[this.stepIdx % chords.length];
+            const dur = (this.tempoMs() * 3.1) / 1000;
+            c.forEach((semi, i) => {
+              const f = root * Math.pow(2, semi / 12);
+              this.spawnTone({ freq: f, type: "sawtooth", dur, attack: 0.65, gain: i === 0 ? 0.11 : 0.07, lpFreq: 680, detune: -4 });
+              this.spawnTone({ freq: f, type: "triangle", dur, attack: 0.75, gain: 0.1, lpFreq: 900, detune: 5 });
+            });
+          }
+          this.stepIdx++;
+        }
+      };
+
+      /* =========================================================
+         5. FACE FRAMING & VIDEO RECT HELPER
+         ========================================================= */
+      function getVideoDrawRect(cw, ch, vw, vh) {
+        const coverScale = Math.max(cw / vw, ch / vh);
+        const scale = coverScale * state.zoom;
+        const dw = vw * scale;
+        const dh = vh * scale;
+        const maxPanX = Math.abs(dw - cw) / 2;
+        const maxPanY = Math.abs(dh - ch) / 2;
+        const dx = (cw - dw) / 2 + state.panX * maxPanX;
+        const dy = (ch - dh) / 2 + state.panY * maxPanY;
+        return { dx, dy, dw, dh, coverScale };
+      }
+
+      const particles = Array.from({ length: 26 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 2 + Math.random() * 10,
+        speed: 0.012 + Math.random() * 0.032,
+        phase: Math.random() * Math.PI * 2,
+        kind: i % 3
+      }));
+
+      const FaceEngine = {
+        init() {
+          if ("FaceDetector" in window) {
+            try {
+              runtime.faceDetector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
+              $("faceStatusMini").textContent = "Auto Face Ready";
+            } catch {
+              runtime.faceDetector = null;
+              $("faceStatusMini").textContent = "Touch Frame";
+            }
+          } else {
+            $("faceStatusMini").textContent = "Touch Frame";
+          }
+        },
+
+        async maybeDetect(nowMs) {
+          if (!state.autoFace || !runtime.faceDetector || !runtime.hasVideo || runtime.faceDetectBusy) return;
+          if (nowMs - runtime.lastFaceDetectTs < 480 || videoEl.readyState < 2) return;
+
+          runtime.lastFaceDetectTs = nowMs;
+          runtime.faceDetectBusy = true;
+          try {
+            const faces = await runtime.faceDetector.detect(videoEl);
+            if (faces && faces.length > 0 && videoEl.videoWidth > 0) {
+              const b = faces[0].boundingBox;
+              const nx = (b.x + b.width / 2) / videoEl.videoWidth;
+              const ny = (b.y + b.height * 0.45) / videoEl.videoHeight;
+              const rect = getVideoDrawRect(canvas.width, canvas.height, videoEl.videoWidth, videoEl.videoHeight);
+              runtime.targetFaceX = clamp((rect.dx + nx * rect.dw) / canvas.width, 0.14, 0.86);
+              runtime.targetFaceY = clamp((rect.dy + ny * rect.dh) / canvas.height, 0.14, 0.72);
+              $("faceStatusMini").textContent = "Face Locked";
+            }
+          } catch {
+            runtime.faceDetector = null;
+            $("faceStatusMini").textContent = "Touch Frame";
+          } finally {
+            runtime.faceDetectBusy = false;
+          }
+        },
+
+        step() {
+          if (!state.autoFace || !runtime.faceDetector) {
+            runtime.targetFaceX = clamp(0.5 + state.panX * 0.14, 0.22, 0.78);
+            runtime.targetFaceY = clamp(0.35 + state.panY * 0.12, 0.18, 0.62);
+          }
+          runtime.faceX += (runtime.targetFaceX - runtime.faceX) * 0.12;
+          runtime.faceY += (runtime.targetFaceY - runtime.faceY) * 0.12;
+        }
+      };
+
+      /* =========================================================
+         6. CANVAS RENDERER (Blur Zoom-Out + Face-Safe Bokeh + Clean Outro)
+         ========================================================= */
+      function getThemeObj() {
+        return COLOR_THEMES.find(c => c.id === state.colorTheme) || COLOR_THEMES[0];
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace("#", "");
+        const num = parseInt(clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean, 16);
+        return `rgba(${(num >> 16) & 255},${(num >> 8) & 255},${num & 255},${alpha})`;
+      }
+
+      function drawVideoOrDemo(cw, ch, tSec, energy) {
+        const boost = 1 + (energy * state.reactiveGlow * 0.00045);
+        const filterStr = `brightness(${(state.brightness / 100) * boost}) contrast(${state.contrast / 100}) saturate(${state.saturation / 100})`;
+
+        if (runtime.hasVideo && videoEl.readyState >= 2) {
+          const vw = videoEl.videoWidth;
+          const vh = videoEl.videoHeight;
+          const rect = getVideoDrawRect(cw, ch, vw, vh);
+          const needsBlurBg = rect.dx > 1 || rect.dy > 1 || rect.dx + rect.dw < cw - 1 || rect.dy + rect.dh < ch - 1;
+
+          if (needsBlurBg) {
+            const bc = Math.max(bgBlurCanvas.width / vw, bgBlurCanvas.height / vh);
+            const bw = vw * bc;
+            const bh = vh * bc;
+            bgBlurCtx.drawImage(videoEl, (bgBlurCanvas.width - bw) / 2, (bgBlurCanvas.height - bh) / 2, bw, bh);
+            ctx.save();
+            ctx.imageSmoothingEnabled = true;
+            ctx.drawImage(bgBlurCanvas, 0, 0, cw, ch);
+            ctx.fillStyle = "rgba(8, 8, 14, 0.42)";
+            ctx.fillRect(0, 0, cw, ch);
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.filter = filterStr;
+          if (needsBlurBg) {
+            ctx.shadowColor = "rgba(0,0,0,0.55)";
+            ctx.shadowBlur = cw * 0.05;
+          }
+          ctx.drawImage(videoEl, rect.dx, rect.dy, rect.dw, rect.dh);
+          ctx.restore();
+        } else {
+          const g = ctx.createLinearGradient(0, 0, cw, ch);
+          g.addColorStop(0, "#120c1e");
+          g.addColorStop(0.5, "#1d1429");
+          g.addColorStop(1, "#0b0b12");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, cw, ch);
+
+          const cx = cw * (0.5 + state.panX * 0.14);
+          const cy = ch * (0.37 + state.panY * 0.1);
+          const pulseR = cw * (0.28 + energy * 0.08);
+          const rg = ctx.createRadialGradient(cx, cy, pulseR * 0.15, cx, cy, pulseR * 1.45);
+          rg.addColorStop(0, hexToRgba(state.glowHex, 0.42 + energy * 0.2));
+          rg.addColorStop(0.5, "rgba(255,92,138,0.16)");
+          rg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = rg;
+          ctx.fillRect(0, 0, cw, ch);
+
+          ctx.save();
+          ctx.translate(cx, cy + cw * 0.02);
+          ctx.fillStyle = "rgba(255,255,255,0.1)";
+          ctx.strokeStyle = hexToRgba(state.glowHex, 0.6);
+          ctx.lineWidth = cw * 0.006;
+          ctx.beginPath();
+          ctx.roundRect(-cw * 0.065, -cw * 0.12, cw * 0.13, cw * 0.2, cw * 0.065);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(255,255,255,0.22)";
+          for (let i = -3; i <= 3; i++) {
+            const yy = -cw * 0.02 + i * cw * 0.022;
+            ctx.beginPath();
+            ctx.moveTo(-cw * 0.048, yy);
+            ctx.lineTo(cw * 0.048, yy);
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(0, cw * 0.015, cw * 0.092, 0.12 * Math.PI, 0.88 * Math.PI);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, cw * 0.107);
+          ctx.lineTo(0, cw * 0.25);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (Math.abs(state.warm) > 1) {
+          ctx.save();
+          ctx.globalCompositeOperation = "soft-light";
+          ctx.fillStyle = state.warm > 0
+            ? `rgba(255, 165, 80, ${(state.warm / 50) * 0.34})`
+            : `rgba(70, 175, 255, ${(Math.abs(state.warm) / 50) * 0.36})`;
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.restore();
+        }
+      }
+
+      function drawLightingAndAtmosphere(cw, ch, tSec, energy) {
+        const glowColor = state.glowHex || "#ff9e7d";
+
+        if (state.faceGlow > 0) {
+          const fx = cw * runtime.faceX;
+          const fy = ch * runtime.faceY;
+          const fg = ctx.createRadialGradient(fx, fy, cw * 0.04, fx, fy, cw * 0.42);
+          const alpha = (state.faceGlow / 100) * (0.22 + energy * 0.08);
+          fg.addColorStop(0, `rgba(255, 240, 220, ${alpha})`);
+          fg.addColorStop(0.55, `rgba(255, 212, 175, ${alpha * 0.28})`);
+          fg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          ctx.fillStyle = fg;
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.restore();
+        }
+
+        if (state.spotlight !== "off") {
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          if (state.spotlight === "warm") {
+            const sx = cw * (0.5 + Math.sin(tSec * 0.55) * 0.34);
+            const sg = ctx.createRadialGradient(sx, ch * 0.08, 10, sx, ch * 0.08, cw * 0.92);
+            sg.addColorStop(0, hexToRgba(glowColor, 0.23 + energy * 0.18));
+            sg.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = sg;
+            ctx.fillRect(0, 0, cw, ch);
+          } else if (state.spotlight === "dual") {
+            const lx = cw * (0.12 + Math.sin(tSec * 0.9) * 0.14);
+            const rx = cw * (0.88 + Math.cos(tSec * 0.85) * 0.14);
+            const g1 = ctx.createRadialGradient(lx, ch * 0.12, 6, lx, ch * 0.12, cw * 0.78);
+            g1.addColorStop(0, `rgba(124, 58, 237, ${0.25 + energy * 0.26})`);
+            g1.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = g1;
+            ctx.fillRect(0, 0, cw, ch);
+
+            const g2 = ctx.createRadialGradient(rx, ch * 0.16, 6, rx, ch * 0.16, cw * 0.78);
+            g2.addColorStop(0, `rgba(255, 92, 138, ${0.23 + energy * 0.26})`);
+            g2.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = g2;
+            ctx.fillRect(0, 0, cw, ch);
+          } else if (state.spotlight === "halo") {
+            const hx = cw * runtime.faceX;
+            const hy = ch * runtime.faceY;
+            const r = cw * (0.31 + energy * 0.09);
+            ctx.strokeStyle = hexToRgba(glowColor, 0.22 + energy * 0.36);
+            ctx.lineWidth = cw * 0.007;
+            ctx.beginPath();
+            ctx.arc(hx, hy, r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const hg = ctx.createRadialGradient(hx, hy, r * 0.65, hx, hy, r * 1.55);
+            hg.addColorStop(0, hexToRgba(glowColor, 0.14 + energy * 0.14));
+            hg.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = hg;
+            ctx.fillRect(0, 0, cw, ch);
+          }
+          ctx.restore();
+        }
+
+        if (state.reactiveGlow > 0 && energy > 0.02) {
+          const strength = (state.reactiveGlow / 100) * energy;
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          const edgeAlpha = clamp(strength * 0.48, 0, 0.48);
+
+          const leftG = ctx.createLinearGradient(0, 0, cw * 0.26, 0);
+          leftG.addColorStop(0, hexToRgba(glowColor, edgeAlpha));
+          leftG.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = leftG;
+          ctx.fillRect(0, 0, cw * 0.26, ch);
+
+          const rightG = ctx.createLinearGradient(cw, 0, cw * 0.74, 0);
+          rightG.addColorStop(0, hexToRgba(glowColor, edgeAlpha * 0.9));
+          rightG.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = rightG;
+          ctx.fillRect(cw * 0.74, 0, cw * 0.26, ch);
+
+          const botG = ctx.createLinearGradient(0, ch, 0, ch * 0.7);
+          botG.addColorStop(0, hexToRgba(glowColor, edgeAlpha * 0.85));
+          botG.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = botG;
+          ctx.fillRect(0, ch * 0.7, cw, ch * 0.3);
+          ctx.restore();
+        }
+
+        // Face-Safe Soft Particles
+        if (state.particles !== "off") {
+          ctx.save();
+          const pScale = cw / 720;
+          const speedBoost = 1 + energy * 1.15;
+          for (const p of particles) {
+            if (state.particles === "mist") {
+              p.y += p.speed * 1.8 * speedBoost * 0.016 * 8;
+              p.x -= p.speed * 0.28 * 0.016 * 8;
+            } else {
+              p.y -= p.speed * speedBoost * 0.016 * 3.1;
+              p.x += Math.sin(tSec * 0.8 + p.phase) * 0.0006;
+            }
+            if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); }
+            if (p.y > 1.05) { p.y = -0.05; p.x = Math.random(); }
+            if (p.x < -0.05) p.x = 1.05;
+
+            let safeAlpha = 1;
+            if (state.faceSafeParticles) {
+              const dx = (p.x - runtime.faceX) / 0.29;
+              const dy = (p.y - runtime.faceY) / 0.24;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 0.95) continue;
+              safeAlpha = clamp((dist - 0.95) / 0.65, 0, 1);
+            }
+
+            const px = p.x * cw;
+            const py = p.y * ch;
+            const rad = p.r * pScale * (state.particles === "bokeh" ? 1.85 : state.particles === "sparkle" ? 0.52 : 1);
+
+            if (state.particles === "mist") {
+              ctx.strokeStyle = `rgba(210, 232, 255, ${(0.12 + p.kind * 0.05) * safeAlpha})`;
+              ctx.lineWidth = Math.max(1, 1.5 * pScale);
+              ctx.beginPath();
+              ctx.moveTo(px, py);
+              ctx.lineTo(px - 4 * pScale, py + 22 * pScale);
+              ctx.stroke();
+            } else if (state.particles === "sparkle") {
+              const tw = (0.24 + Math.abs(Math.sin(tSec * 3.0 + p.phase)) * 0.58) * safeAlpha;
+              ctx.fillStyle = hexToRgba(glowColor, tw);
+              ctx.beginPath();
+              ctx.arc(px, py, rad + energy * 2.0 * pScale, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              const bAlpha = (0.11 + p.kind * 0.04 + energy * 0.05) * safeAlpha;
+              const bg = ctx.createRadialGradient(px, py, rad * 0.1, px, py, rad);
+              bg.addColorStop(0, hexToRgba(glowColor, bAlpha));
+              bg.addColorStop(0.6, hexToRgba(glowColor, bAlpha * 0.45));
+              bg.addColorStop(1, "rgba(0,0,0,0)");
+              ctx.fillStyle = bg;
+              ctx.beginPath();
+              ctx.arc(px, py, rad, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
+
+        if (state.vignette > 0) {
+          const vg = ctx.createRadialGradient(cw / 2, ch * 0.45, cw * 0.28, cw / 2, ch * 0.5, ch * 0.72);
+          vg.addColorStop(0, "rgba(0,0,0,0)");
+          vg.addColorStop(1, `rgba(0,0,0,${(state.vignette / 100) * 0.85})`);
+          ctx.fillStyle = vg;
+          ctx.fillRect(0, 0, cw, ch);
+        }
+      }
+
+      function drawVisualizer(cw, ch, tSec, energy) {
+        if (state.viz === "off") return;
+        const theme = getThemeObj();
+        const scale = cw / 720;
+        const freq = AudioEngine.vizFreqBuf;
+        const hasReal = AudioEngine.initialized && (runtime.hasVideo || state.ambientMode !== "off") && (runtime.isPlaying || runtime.isExporting) && freq;
+
+        const getBin = (i, total) => {
+          if (hasReal) {
+            const idx = Math.floor((i / total) * (freq.length * 0.72));
+            return (freq[idx] || 0) / 255;
+          }
+          return clamp(0.18 + Math.abs(Math.sin(tSec * 4.5 + i * 0.55)) * energy * 0.85, 0.08, 1);
+        };
+
+        ctx.save();
+        if (state.viz === "bars") {
+          const count = 26;
+          const totalW = cw * 0.62;
+          const barW = (totalW / count) * 0.62;
+          const gap = totalW / count;
+          const startX = (cw - totalW) / 2;
+          const baseY = ch * 0.825;
+          const maxH = 54 * scale;
+
+          const grad = ctx.createLinearGradient(0, baseY - maxH, 0, baseY);
+          grad.addColorStop(0, theme.accent2);
+          grad.addColorStop(1, theme.accent);
+          ctx.fillStyle = grad;
+
+          for (let i = 0; i < count; i++) {
+            const mir = Math.abs(i - (count - 1) / 2) / ((count - 1) / 2);
+            const val = getBin(Math.floor(mir * count), count) * (1 - mir * 0.35);
+            const h = Math.max(5 * scale, val * maxH);
+            ctx.globalAlpha = 0.86;
+            ctx.beginPath();
+            ctx.roundRect(startX + i * gap, baseY - h, barW, h, barW / 2);
+            ctx.fill();
+          }
+        } else if (state.viz === "wave") {
+          const cy = ch * 0.815;
+          const w = cw * 0.72;
+          const sx = (cw - w) / 2;
+          ctx.strokeStyle = theme.accent;
+          ctx.lineWidth = 4 * scale;
+          ctx.shadowColor = theme.glow;
+          ctx.shadowBlur = 14 * scale;
+          ctx.beginPath();
+          const pts = 40;
+          for (let i = 0; i <= pts; i++) {
+            const p = i / pts;
+            const env = Math.sin(p * Math.PI);
+            const amp = (8 + getBin(i, pts) * 42) * scale * env;
+            const yy = cy + Math.sin(p * Math.PI * 6 + tSec * 7.5) * amp;
+            const xx = sx + p * w;
+            if (i === 0) ctx.moveTo(xx, yy);
+            else ctx.lineTo(xx, yy);
+          }
+          ctx.stroke();
+        } else if (state.viz === "halo") {
+          const cx = cw * runtime.faceX;
+          const cy = ch * runtime.faceY;
+          const baseR = cw * 0.27;
+          const count = 48;
+          ctx.strokeStyle = theme.accent;
+          ctx.lineWidth = 4 * scale;
+          ctx.globalAlpha = 0.72;
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2 - Math.PI / 2;
+            const len = (6 + getBin(i % 24, 24) * 32) * scale;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(ang) * baseR, cy + Math.sin(ang) * baseR);
+            ctx.lineTo(cx + Math.cos(ang) * (baseR + len), cy + Math.sin(ang) * (baseR + len));
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function wrapLines(text, maxWidth) {
+        const words = String(text || "").trim().split(/\s+/);
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          const test = cur ? `${cur} ${w}` : w;
+          if (ctx.measureText(test).width > maxWidth && cur) {
+            lines.push(cur);
+            cur = w;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      function drawHindiCaption(cw, ch, tSec) {
+        if (!state.showCaps || !state.lyrics.length) return;
+        const active = state.lyrics.find(l => tSec >= l.start && tSec < l.end);
+        if (!active || !active.text.trim()) return;
+
+        const theme = getThemeObj();
+        const scale = cw / 720;
+        const dur = Math.max(0.2, active.end - active.start);
+        const prog = clamp((tSec - active.start) / dur, 0, 1);
+
+        const inAlpha = clamp((tSec - active.start) / 0.22, 0, 1);
+        const outAlpha = clamp((active.end - tSec) / 0.22, 0, 1);
+        const alpha = Math.min(inAlpha, outAlpha);
+        const slideY = (1 - inAlpha) * 18 * scale;
+        const popScale = 0.94 + 0.06 * inAlpha;
+
+        const fontSize = Math.round(state.capSize * scale);
+        ctx.save();
+        ctx.font = `700 ${fontSize}px ${state.capFont}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const maxW = cw * 0.78;
+        const lines = wrapLines(active.text, maxW);
+        const lineH = fontSize * 1.38;
+        const blockH = lines.length * lineH;
+        const centerX = cw * 0.5;
+        const centerY = ch * (state.capY / 100) + slideY;
+
+        ctx.translate(centerX, centerY);
+        ctx.scale(popScale, popScale);
+        ctx.globalAlpha = alpha;
+
+        if (state.capAnim === "pill") {
+          let widest = 0;
+          lines.forEach(ln => { widest = Math.max(widest, ctx.measureText(ln).width); });
+          const padX = 26 * scale;
+          const padY = 16 * scale;
+          ctx.fillStyle = "rgba(10, 10, 16, 0.76)";
+          ctx.strokeStyle = hexToRgba(theme.accent, 0.7);
+          ctx.lineWidth = 2.5 * scale;
+          ctx.beginPath();
+          ctx.roundRect(-widest / 2 - padX, -blockH / 2 - padY, widest + padX * 2, blockH + padY * 2, 22 * scale);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        const totalChars = Math.max(1, lines.reduce((acc, s) => acc + s.length, 0));
+        let consumed = 0;
+
+        lines.forEach((ln, idx) => {
+          const y = -blockH / 2 + lineH * (idx + 0.5);
+          const mWidth = ctx.measureText(ln).width;
+          const lnShare = ln.length / totalChars;
+          const lnStartP = consumed / totalChars;
+          const lnProg = clamp((prog - lnStartP) / Math.max(0.01, lnShare), 0, 1);
+          consumed += ln.length;
+
+          if (state.capShadow) {
+            ctx.lineWidth = Math.max(3, 6.5 * scale);
+            ctx.strokeStyle = "rgba(0,0,0,0.82)";
+            ctx.lineJoin = "round";
+            ctx.strokeText(ln, 0, y);
+          }
+
+          if (state.capAnim === "sweep") {
+            ctx.fillStyle = "rgba(255,255,255,0.52)";
+            ctx.shadowBlur = 0;
+            ctx.fillText(ln, 0, y);
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(-mWidth / 2 - 8 * scale, y - lineH * 0.76, (mWidth + 16 * scale) * lnProg, lineH * 1.52);
+            ctx.clip();
+            const g = ctx.createLinearGradient(-mWidth / 2, y, mWidth / 2, y);
+            g.addColorStop(0, theme.accent);
+            g.addColorStop(1, theme.accent2);
+            ctx.fillStyle = g;
+            if (state.capShadow) {
+              ctx.shadowColor = theme.glow;
+              ctx.shadowBlur = 18 * scale;
+            }
+            ctx.fillText(ln, 0, y);
+            ctx.restore();
+          } else if (state.capAnim === "glow") {
+            ctx.fillStyle = theme.accent;
+            if (state.capShadow) {
+              ctx.shadowColor = theme.glow;
+              ctx.shadowBlur = (20 + runtime.smoothEnergy * 24) * scale;
+            }
+            ctx.fillText(ln, 0, y);
+          } else {
+            ctx.fillStyle = state.capAnim === "pill" ? "#ffffff" : theme.base;
+            if (state.capShadow) {
+              ctx.shadowColor = theme.glow;
+              ctx.shadowBlur = 12 * scale;
+            }
+            ctx.fillText(ln, 0, y);
+          }
+        });
+
+        ctx.restore();
+      }
+
+      function drawWatermark(cw, ch) {
+        const wm = state.watermark.trim();
+        if (!wm) return;
+        const scale = cw / 720;
+        ctx.save();
+        ctx.font = `700 ${Math.round(24 * scale)}px 'Plus Jakarta Sans', sans-serif`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "rgba(255,255,255,0.82)";
+        ctx.shadowColor = "rgba(0,0,0,0.8)";
+        ctx.shadowBlur = 8 * scale;
+        ctx.fillText(wm, 28 * scale, 48 * scale);
+        ctx.restore();
+      }
+
+      function drawOutroCard(cw, ch, progress) {
+        const theme = getThemeObj();
+        const scale = cw / 720;
+        const fadeIn = clamp(progress * 2.2, 0, 1);
+
+        ctx.save();
+        ctx.globalAlpha = fadeIn;
+        const bg = ctx.createLinearGradient(0, 0, cw, ch);
+        bg.addColorStop(0, "#09080f");
+        bg.addColorStop(0.5, "#171123");
+        bg.addColorStop(1, "#07070c");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, cw, ch);
+
+        const rad = ctx.createRadialGradient(cw / 2, ch * 0.45, cw * 0.05, cw / 2, ch * 0.45, cw * 0.65);
+        rad.addColorStop(0, hexToRgba(theme.accent, 0.22));
+        rad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, cw, ch);
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const title = state.songTitle.trim() || "Thanks for Listening ♪";
+        ctx.font = `700 ${Math.round(44 * scale)}px 'Mukta', 'Noto Sans Devanagari', sans-serif`;
+        ctx.fillStyle = theme.accent;
+        ctx.shadowColor = theme.glow;
+        ctx.shadowBlur = 22 * scale;
+        const tLines = wrapLines(title, cw * 0.8);
+        tLines.forEach((ln, i) => {
+          ctx.fillText(ln, cw / 2, ch * 0.44 + (i - (tLines.length - 1) / 2) * 58 * scale);
+        });
+
+        ctx.shadowBlur = 0;
+        ctx.font = `600 ${Math.round(28 * scale)}px 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif`;
+        ctx.fillStyle = "#f5f5f8";
+        ctx.fillText(state.outroText || "Follow for more songs ♪", cw / 2, ch * 0.56);
+
+        if (state.watermark.trim()) {
+          ctx.font = `700 ${Math.round(30 * scale)}px 'Plus Jakarta Sans', sans-serif`;
+          ctx.fillStyle = theme.accent2;
+          ctx.fillText(state.watermark.trim(), cw / 2, ch * 0.63);
+        }
+        ctx.restore();
+      }
+
+      function drawSafeZoneOverlay(cw, ch) {
+        const scale = cw / 720;
+        ctx.save();
+        ctx.strokeStyle = "rgba(56, 228, 217, 0.55)";
+        ctx.fillStyle = "rgba(56, 228, 217, 0.08)";
+        ctx.lineWidth = Math.max(1.5, 2 * scale);
+        ctx.setLineDash([8 * scale, 6 * scale]);
+
+        ctx.fillRect(0, 0, cw, ch * 0.10);
+        ctx.fillRect(0, ch * 0.84, cw, ch * 0.16);
+        ctx.fillRect(cw * 0.86, ch * 0.45, cw * 0.14, ch * 0.39);
+        ctx.strokeRect(cw * 0.04, ch * 0.10, cw * 0.82, ch * 0.74);
+
+        ctx.setLineDash([]);
+        ctx.font = `700 ${Math.round(16 * scale)}px 'Plus Jakarta Sans', sans-serif`;
+        ctx.fillStyle = "rgba(56, 228, 217, 0.9)";
+        ctx.textAlign = "center";
+        ctx.fillText("IG SAFE ZONE (Export me hide hoga)", cw * 0.45, ch * 0.128);
+        ctx.restore();
+      }
+
+      function renderFrame(tSec, includeSafeZone = true) {
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const energy = runtime.smoothEnergy;
+
+        ctx.clearRect(0, 0, cw, ch);
+        drawVideoOrDemo(cw, ch, tSec, energy);
+        drawLightingAndAtmosphere(cw, ch, tSec, energy);
+        drawVisualizer(cw, ch, tSec, energy);
+        drawHindiCaption(cw, ch, tSec);
+        drawWatermark(cw, ch);
+
+        if (runtime.outroPhase > 0) drawOutroCard(cw, ch, runtime.outroPhase);
+
+        for (const fn of runtime.activePlugins) {
+          try { fn({ ctx, cw, ch, tSec, energy, state }); } catch {}
+        }
+
+        if (includeSafeZone && state.showSafeZone && !runtime.isExporting) {
+          drawSafeZoneOverlay(cw, ch);
+        }
+      }
+
+      /* =========================================================
+         7. PLAYBACK & KARAOKE SYNC
+         ========================================================= */
+      function getCurrentTime() {
+        return runtime.hasVideo ? videoEl.currentTime : runtime.demoClock;
+      }
+
+      function syncKaraokePosition(vTime, force = false) {
+        if (!runtime.hasKaraoke) return;
+        const kTarget = vTime - state.karaokeOffset;
+        if (kTarget < 0) {
+          if (!karaokeEl.paused) karaokeEl.pause();
+          if (force || Math.abs(karaokeEl.currentTime) > 0.1) karaokeEl.currentTime = 0;
+          return;
+        }
+        const kDur = Number.isFinite(karaokeEl.duration) ? karaokeEl.duration : 9999;
+        if (kTarget >= kDur) {
+          if (!karaokeEl.paused) karaokeEl.pause();
+          return;
+        }
+        if (force || Math.abs(karaokeEl.currentTime - kTarget) > 0.25) {
+          try { karaokeEl.currentTime = kTarget; } catch {}
+        }
+        if ((runtime.isPlaying || runtime.isExporting) && runtime.outroPhase === 0 && karaokeEl.paused) {
+          karaokeEl.play().catch(() => {});
+        }
+      }
+
+      async function playMedia() {
+        await AudioEngine.resume();
+        if (runtime.hasVideo) {
+          if (videoEl.currentTime < state.trimStart || videoEl.currentTime >= state.trimEnd - 0.05) {
+            videoEl.currentTime = state.trimStart;
+          }
+          try {
+            await videoEl.play();
+          } catch {
+            showToast("Play block hua — dubara tap karein.");
+            return;
+          }
+          syncKaraokePosition(videoEl.currentTime, true);
+        } else if (runtime.demoClock >= state.trimEnd - 0.05) {
+          runtime.demoClock = state.trimStart;
+        }
+        runtime.isPlaying = true;
+        runtime.outroPhase = 0;
+        AmbientEngine.start();
+        $("playPauseBtn").innerHTML = PAUSE_SVG;
+        updateSyncButtonText();
+      }
+
+      function pauseMedia() {
+        runtime.isPlaying = false;
+        if (runtime.hasVideo) videoEl.pause();
+        if (runtime.hasKaraoke) karaokeEl.pause();
+        AmbientEngine.stop();
+        $("playPauseBtn").innerHTML = PLAY_SVG;
+        updateSyncButtonText();
+      }
+
+      function seekTo(sec) {
+        const t = clamp(sec, 0, runtime.duration);
+        if (runtime.hasVideo) {
+          try { videoEl.currentTime = t; } catch {}
+          syncKaraokePosition(t, true);
+        } else {
+          runtime.demoClock = t;
+        }
+        $("seekSlider").value = t;
+        $("timeLabel").textContent = `${formatTime(t)} / ${formatTime(state.trimEnd)}`;
+      }
+
+      function mainLoop(nowMs) {
+        const dt = runtime.lastRafTs ? Math.min(0.1, (nowMs - runtime.lastRafTs) / 1000) : 0.016;
+        runtime.lastRafTs = nowMs;
+
+        if (!runtime.isExporting) {
+          if (!runtime.hasVideo && runtime.isPlaying) {
+            runtime.demoClock += dt;
+            if (runtime.demoClock >= state.trimEnd) runtime.demoClock = state.trimStart;
+          } else if (runtime.hasVideo && runtime.isPlaying) {
+            if (videoEl.currentTime >= state.trimEnd || videoEl.ended) {
+              videoEl.currentTime = state.trimStart;
+              syncKaraokePosition(state.trimStart, true);
+            } else {
+              syncKaraokePosition(videoEl.currentTime, false);
+            }
+          }
+
+          const t = getCurrentTime();
+          AudioEngine.updateAnalysisAndGate(t);
+          FaceEngine.maybeDetect(nowMs);
+          FaceEngine.step();
+          renderFrame(t, true);
+
+          $("seekSlider").value = t;
+          $("timeLabel").textContent = `${formatTime(t)} / ${formatTime(state.trimEnd)}`;
+          highlightActiveLyricRow(t);
+        }
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      /* =========================================================
+         8. EXPORT ENGINE
+         ========================================================= */
+      function pickSupportedMime() {
+        if (typeof MediaRecorder === "undefined") return null;
+        const candidates = [
+          { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", ext: "mp4", label: "MP4 (Instagram Ready!)" },
+          { mime: "video/mp4;codecs=avc1,mp4a.40.2", ext: "mp4", label: "MP4 (Instagram Ready!)" },
+          { mime: "video/mp4", ext: "mp4", label: "MP4 (Instagram Ready!)" },
+          { mime: "video/webm;codecs=vp9,opus", ext: "webm", label: "WebM (VP9 HD)" },
+          { mime: "video/webm;codecs=vp8,opus", ext: "webm", label: "WebM (VP8 Compatible)" },
+          { mime: "video/webm", ext: "webm", label: "WebM Standard" }
+        ];
+        for (const c of candidates) {
+          try {
+            if (MediaRecorder.isTypeSupported(c.mime)) return c;
+          } catch {}
+        }
+        return { mime: "", ext: "webm", label: "Default Video" };
+      }
+
+      function updateCodecBanner() {
+        const picked = pickSupportedMime();
+        const box = $("codecInfoBox");
+        if (!picked) {
+          box.textContent = "Aapka browser direct video recording support nahi karta. Chrome ya Safari use karein.";
+          $("startExportBtn").disabled = true;
+          return;
+        }
+        box.innerHTML = `Detected export format: <strong>${picked.label}</strong>`;
+      }
+
+      async function acquireWakeLock() {
+        try {
+          if ("wakeLock" in navigator) runtime.wakeLock = await navigator.wakeLock.request("screen");
+        } catch {}
+      }
+
+      function releaseWakeLock() {
+        try {
+          if (runtime.wakeLock) { runtime.wakeLock.release(); runtime.wakeLock = null; }
+        } catch {}
+      }
+
+      function triggerExportCheck() {
+        if (runtime.isExporting) return;
+        if (!runtime.hasVideo) {
+          showToast("Pehle apna singing video upload karein!");
+          switchTab("media");
+          return;
+        }
+        if (state.usingDemoLyrics && state.showCaps && state.lyrics.length > 0) {
+          $("demoExportModal").classList.add("show");
+          return;
+        }
+        startExport();
+      }
+
+      async function startExport() {
+        if (runtime.isExporting) return;
+        const picked = pickSupportedMime();
+        if (!picked || typeof canvas.captureStream !== "function") {
+          showToast("Is browser me direct video export support nahi hai. Chrome use karein.");
+          return;
+        }
+
+        await AudioEngine.resume();
+        pauseMedia();
+        await acquireWakeLock();
+
+        const qH = Number($("exportQualitySelect").value) || 720;
+        const fps = Number($("exportFpsSelect").value) || 30;
+        const targetW = qH === 540 ? 540 : qH === 1080 ? 1080 : 720;
+        const targetH = Math.round((targetW * 16) / 9);
+
+        canvas.width = targetW;
+        canvas.height = targetH;
+
+        const outroDur = state.outroEnabled ? 2.0 : 0;
+        const contentDur = Math.max(0.5, state.trimEnd - state.trimStart);
+        const totalDur = contentDur + outroDur;
+
+        runtime.isExporting = true;
+        runtime.exportCancel = false;
+        runtime.exportChunks = [];
+        runtime.outroPhase = 0;
+
+        $("exportOverlay").classList.add("show");
+        $("exportProgressWrap").style.display = "flex";
+        $("exportResultBox").classList.remove("show");
+        $("startExportBtn").disabled = true;
+
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 800))]);
+          }
+
+          videoEl.currentTime = state.trimStart;
+          syncKaraokePosition(state.trimStart, true);
+
+          await new Promise(res => {
+            const done = () => { videoEl.removeEventListener("seeked", done); res(); };
+            videoEl.addEventListener("seeked", done);
+            setTimeout(res, 600);
+          });
+
+          const canvasStream = canvas.captureStream(fps);
+          const combined = new MediaStream();
+          canvasStream.getVideoTracks().forEach(t => combined.addTrack(t));
+          if (AudioEngine.exportDest && AudioEngine.exportDest.stream) {
+            AudioEngine.exportDest.stream.getAudioTracks().forEach(t => combined.addTrack(t));
+          }
+
+          const opts = {
+            videoBitsPerSecond: targetW >= 1080 ? 6000000 : targetW >= 720 ? 3800000 : 2200000,
+            audioBitsPerSecond: 128000
+          };
+          if (picked.mime) opts.mimeType = picked.mime;
+
+          const rec = new MediaRecorder(combined, opts);
+          runtime.mediaRecorder = rec;
+          runtime.exportExt = picked.ext;
+
+          rec.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) runtime.exportChunks.push(e.data);
+          };
+
+          rec.onstop = () => {
+            AmbientEngine.stop();
+            releaseWakeLock();
+            runtime.isExporting = false;
+            runtime.outroPhase = 0;
+            $("exportOverlay").classList.remove("show");
+            $("exportProgressWrap").style.display = "none";
+            $("startExportBtn").disabled = false;
+            canvas.width = 720;
+            canvas.height = 1280;
+            canvasStream.getTracks().forEach(t => t.stop());
+
+            if (runtime.exportCancel || runtime.exportChunks.length === 0) {
+              showToast("Export cancel ho gaya.");
+              return;
+            }
+
+            const finalType = rec.mimeType || picked.mime || (picked.ext === "mp4" ? "video/mp4" : "video/webm");
+            const blob = new Blob(runtime.exportChunks, { type: finalType });
+            runtime.exportBlob = blob;
+            if (runtime.exportUrl) URL.revokeObjectURL(runtime.exportUrl);
+            runtime.exportUrl = URL.createObjectURL(blob);
+
+            const filename = `surreel-v2-${Date.now()}.${picked.ext}`;
+            $("exportedVideoPreview").src = runtime.exportUrl;
+            const dl = $("downloadReelLink");
+            dl.href = runtime.exportUrl;
+            dl.download = filename;
+
+            const mb = (blob.size / (1024 * 1024)).toFixed(1);
+            $("exportMetaPill").textContent = `${picked.ext.toUpperCase()} • ${mb} MB`;
+            $("webmTipBox").style.display = picked.ext === "webm" ? "block" : "none";
+            $("exportResultBox").classList.add("show");
+            showToast(`Reel ready (${mb} MB)!`);
+          };
+
+          rec.start(250);
+          AmbientEngine.start();
+          await videoEl.play().catch(() => {});
+          if (runtime.hasKaraoke) syncKaraokePosition(videoEl.currentTime, true);
+
+          let outroStartedMs = 0;
+          const exportStep = (nowMs) => {
+            if (runtime.exportCancel) {
+              videoEl.pause();
+              karaokeEl.pause();
+              AmbientEngine.stop();
+              if (rec.state !== "inactive") rec.stop();
+              return;
+            }
+
+            let elapsed = 0;
+            if (outroStartedMs === 0) {
+              const vt = videoEl.currentTime;
+              elapsed = clamp(vt - state.trimStart, 0, contentDur);
+              AudioEngine.updateAnalysisAndGate(vt);
+              syncKaraokePosition(vt, false);
+              FaceEngine.step();
+              renderFrame(vt, false);
+
+              if (vt >= state.trimEnd - 0.04 || videoEl.ended) {
+                if (outroDur > 0) {
+                  outroStartedMs = nowMs;
+                  videoEl.pause();
+                  karaokeEl.pause();
+                  AmbientEngine.stop();
+                } else {
+                  setTimeout(() => { if (rec.state !== "inactive") rec.stop(); }, 180);
+                  return;
+                }
+              }
+            } else {
+              const oElapsed = (nowMs - outroStartedMs) / 1000;
+              runtime.outroPhase = clamp(oElapsed / 0.55, 0.01, 1);
+              elapsed = contentDur + oElapsed;
+              AudioEngine.updateAnalysisAndGate(state.trimEnd);
+              renderFrame(state.trimEnd, false);
+
+              if (oElapsed >= outroDur) {
+                if (rec.state !== "inactive") rec.stop();
+                return;
+              }
+            }
+
+            const pct = Math.min(99, Math.round((elapsed / totalDur) * 100));
+            $("exportPctText").textContent = `${pct}%`;
+            $("exportOverlayPct").textContent = `${pct}%`;
+            $("exportProgressFill").style.width = `${pct}%`;
+            $("exportStatusText").textContent = outroStartedMs > 0 ? "Clean Outro add ho raha hai..." : `Exporting ${targetW}×${targetH}...`;
+            requestAnimationFrame(exportStep);
+          };
+
+          requestAnimationFrame(exportStep);
+        } catch (err) {
+          console.error("Export error:", err);
+          runtime.exportCancel = true;
+          AmbientEngine.stop();
+          releaseWakeLock();
+          runtime.isExporting = false;
+          $("exportOverlay").classList.remove("show");
+          $("exportProgressWrap").style.display = "none";
+          $("startExportBtn").disabled = false;
+          canvas.width = 720;
+          canvas.height = 1280;
+          showToast("Export fail hua — 540p Lite try karein.");
+        }
+      }
+
+      /* =========================================================
+         9. UI BUILDERS, BINDINGS & LYRICS CONTROLS
+         ========================================================= */
+      function setStageMode(mode) {
+        state.stageMode = mode;
+        const p = $("stagePanel");
+        p.classList.remove("mode-big", "mode-mini", "mode-hide");
+        p.classList.add(`mode-${mode}`);
+        document.querySelectorAll(".mode-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.stageMode === mode);
+        });
+        saveState();
+      }
+
+      function switchTab(name) {
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        const target = $(`tab-${name}`);
+        if (target) target.classList.add("active");
+        const nav = document.querySelector(`.nav-btn[data-tab="${name}"]`);
+        if (nav) nav.classList.add("active");
+        if (window.innerWidth < 880 && window.scrollY > 180) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      function renderPresetGrids() {
+        const html = MOOD_PRESETS.map(p => `
+          <button type="button" class="preset-card ${state.activePreset === p.id ? "active" : ""}" data-preset="${p.id}">
+            <span class="preset-swatch" style="background:${p.swatch};"></span>
+            <span class="preset-name">${p.name}</span>
+          </button>
+        `).join("");
+        $("quickPresetGrid").innerHTML = html;
+        $("effectPresetGrid").innerHTML = html;
+        document.querySelectorAll(".preset-card").forEach(btn => {
+          btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+        });
+      }
+
+      function applyPreset(id) {
+        const preset = MOOD_PRESETS.find(p => p.id === id);
+        if (!preset) return;
+        state.activePreset = id;
+        Object.assign(state, preset.values);
+        syncControlsFromState();
+        AudioEngine.applyParams();
+        renderPresetGrids();
+        renderColorSwatches();
+        saveState();
+        showToast(`${preset.name} preset lag gaya!`);
+      }
+
+      function renderAmbientKeyGrid() {
+        $("ambientKeyGrid").innerHTML = KEYS.map(k => `
+          <button type="button" class="scale-btn ${state.ambientKey === k ? "active" : ""}" data-key="${k}">${k}</button>
+        `).join("");
+        document.querySelectorAll("#ambientKeyGrid .scale-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.ambientKey = btn.dataset.key;
+            $("ambKeyVal").textContent = state.ambientKey;
+            renderAmbientKeyGrid();
+            AmbientEngine.restartIfPlaying();
+            saveState();
+          });
+        });
+      }
+
+      function renderColorSwatches() {
+        $("capColorSwatches").innerHTML = COLOR_THEMES.map(c => `
+          <button type="button" class="swatch-card ${state.colorTheme === c.id ? "active" : ""}" data-theme="${c.id}">
+            <span class="swatch-bar" style="background:linear-gradient(135deg,${c.accent},${c.accent2});"></span>
+            <span class="swatch-name">${c.label}</span>
+          </button>
+        `).join("");
+        document.querySelectorAll("#capColorSwatches .swatch-card").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.colorTheme = btn.dataset.theme;
+            renderColorSwatches();
+            saveState();
+          });
+        });
+      }
+
+      function escapeAttr(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function renderLyricsList() {
+        const box = $("lyricsList");
+        box.innerHTML = "";
+        if (state.lyrics.length === 0) {
+          box.innerHTML = `<div class="card-sub" style="text-align:center;padding:8px 0;">Abhi koi lyrics line nahi hai — upar paste karke <strong>Load Lines</strong> dabayein.</div>`;
+          updateSyncButtonText();
+          refreshDemoBanner();
+          return;
+        }
+        state.lyrics.forEach((line, idx) => {
+          const item = document.createElement("div");
+          item.className = "lyric-item";
+          item.dataset.idx = String(idx);
+          item.innerHTML = `
+            <div class="lyric-item-top">
+              <div class="lyric-idx">${idx + 1}</div>
+              <input type="text" value="${escapeAttr(line.text)}" data-role="text" />
+              <button class="btn btn-xs" type="button" data-role="jump">Go</button>
+              <button class="btn btn-xs btn-danger" type="button" data-role="del">✕</button>
+            </div>
+            <div class="lyric-time-row">
+              <div class="time-control">
+                <span class="lbl">Start</span>
+                <button class="tiny-btn" type="button" data-role="sMinus">−</button>
+                <strong>${line.start.toFixed(1)}s</strong>
+                <button class="tiny-btn" type="button" data-role="sPlus">+</button>
+              </div>
+              <div class="time-control">
+                <span class="lbl">End</span>
+                <button class="tiny-btn" type="button" data-role="eMinus">−</button>
+                <strong>${line.end.toFixed(1)}s</strong>
+                <button class="tiny-btn" type="button" data-role="ePlus">+</button>
+              </div>
+            </div>
+          `;
+          item.querySelector('[data-role="text"]').addEventListener("input", (e) => {
+            state.lyrics[idx].text = e.target.value;
+            state.usingDemoLyrics = false;
+            refreshDemoBanner();
+            saveState();
+          });
+          item.querySelector('[data-role="sMinus"]').addEventListener("click", () => {
+            const next = Math.max(0, Number((state.lyrics[idx].start - 0.2).toFixed(2)));
+            state.lyrics[idx].start = next;
+            if (state.lyrics[idx].end <= next + 0.3) state.lyrics[idx].end = Math.min(runtime.duration, next + 0.6);
+            renderLyricsList();
+            saveState();
+          });
+          item.querySelector('[data-role="sPlus"]').addEventListener("click", () => {
+            const next = Math.min(state.lyrics[idx].end - 0.3, Number((state.lyrics[idx].start + 0.2).toFixed(2)));
+            state.lyrics[idx].start = Math.max(0, next);
+            renderLyricsList();
+            saveState();
+          });
+          item.querySelector('[data-role="eMinus"]').addEventListener("click", () => {
+            const next = Math.max(state.lyrics[idx].start + 0.3, Number((state.lyrics[idx].end - 0.2).toFixed(2)));
+            state.lyrics[idx].end = Number(next.toFixed(2));
+            renderLyricsList();
+            saveState();
+          });
+          item.querySelector('[data-role="ePlus"]').addEventListener("click", () => {
+            const next = Math.min(runtime.duration, Number((state.lyrics[idx].end + 0.2).toFixed(2)));
+            state.lyrics[idx].end = Number(next.toFixed(2));
+            renderLyricsList();
+            saveState();
+          });
+          item.querySelector('[data-role="jump"]').addEventListener("click", () => seekTo(state.lyrics[idx].start));
+          item.querySelector('[data-role="del"]').addEventListener("click", () => {
+            state.lyrics.splice(idx, 1);
+            if (state.lyrics.length === 0) state.usingDemoLyrics = false;
+            renderLyricsList();
+            saveState();
+          });
+          box.appendChild(item);
+        });
+        updateSyncButtonText();
+        refreshDemoBanner();
+      }
+
+      function highlightActiveLyricRow(tSec) {
+        const items = $("lyricsList").children;
+        for (let i = 0; i < items.length; i++) {
+          const ln = state.lyrics[i];
+          if (!ln) continue;
+          const active = tSec >= ln.start && tSec < ln.end;
+          items[i].classList.toggle("active-line", Boolean(active));
+        }
+      }
+
+      function autoDistributeLyrics(linesText, markCustom = true) {
+        const rows = linesText.filter(Boolean);
+        if (!rows.length) return;
+        const start = state.trimStart;
+        const span = Math.max(2, state.trimEnd - start);
+        const step = span / rows.length;
+        state.lyrics = rows.map((text, i) => ({
+          text,
+          start: Number((start + i * step).toFixed(2)),
+          end: Number((start + (i + 1) * step).toFixed(2))
+        }));
+        if (markCustom) state.usingDemoLyrics = false;
+        runtime.syncIndex = 0;
+        renderLyricsList();
+        saveState();
+      }
+
+      function parseLrcOrSrt(raw) {
+        const out = [];
+        const lrcMatches = [...raw.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]\s*(.+)/g)];
+        if (lrcMatches.length > 0) {
+          lrcMatches.forEach(m => {
+            const sec = Number(m[1]) * 60 + Number(m[2]);
+            out.push({ start: sec, end: sec + 3.5, text: m[3].trim() });
+          });
+          for (let i = 0; i < out.length - 1; i++) {
+            out[i].end = Math.max(out[i].start + 0.5, out[i + 1].start);
+          }
+          if (out.length) out[out.length - 1].end = Math.max(out[out.length - 1].start + 2.5, state.trimEnd);
+          return out;
+        }
+        const blocks = raw.replace(/\r/g, "").split(/\n\n+/);
+        for (const b of blocks) {
+          const tm = b.match(/(\d+):(\d+):(\d+)[,.](\d+)\s*-->\s*(\d+):(\d+):(\d+)[,.](\d+)/);
+          if (!tm) continue;
+          const s = Number(tm[1]) * 3600 + Number(tm[2]) * 60 + Number(tm[3]) + Number(tm[4]) / 1000;
+          const e = Number(tm[5]) * 3600 + Number(tm[6]) * 60 + Number(tm[7]) + Number(tm[8]) / 1000;
+          const textLines = b.split("\n").slice(2).join(" ").trim();
+          if (textLines) out.push({ start: Number(s.toFixed(2)), end: Number(e.toFixed(2)), text: textLines });
+        }
+        return out;
+      }
+
+      function updateSyncButtonText() {
+        const btn = $("tapSyncBtn");
+        const badge = $("syncProgressBadge");
+        if (!state.lyrics.length) {
+          btn.textContent = "Pehle lyrics load karein";
+          badge.textContent = "0 lines";
+          return;
+        }
+        if (runtime.syncIndex >= state.lyrics.length) {
+          btn.textContent = "✓ All lines synced (Restart)";
+          badge.textContent = "Complete";
+        } else {
+          const lineNum = runtime.syncIndex + 1;
+          btn.textContent = runtime.isPlaying
+            ? `TAP SYNC → Line ${lineNum}`
+            : `Play & Sync Line ${lineNum}`;
+          badge.textContent = `${runtime.syncIndex} / ${state.lyrics.length}`;
+        }
+      }
+
+      function setPillActive(containerId, attr, val) {
+        document.querySelectorAll(`#${containerId} .pill-btn`).forEach(b => {
+          b.classList.toggle("active", b.dataset[attr] === val);
+        });
+      }
+
+      function syncControlsFromState() {
+        setStageMode(state.stageMode || "big");
+        $("safeZoneTopBtn").classList.toggle("active", state.showSafeZone);
+        $("controlsPanel").classList.toggle("sliders-locked", state.slidersLocked);
+        $("sliderLockBtn").textContent = state.slidersLocked ? "Locked" : "Unlock";
+        $("sliderLockBtn").classList.toggle("active", state.slidersLocked);
+
+        $("watermarkInput").value = state.watermark;
+        $("songTitleInput").value = state.songTitle;
+        $("outroToggle").checked = state.outroEnabled;
+        $("outroTextInput").value = state.outroText;
+
+        $("trimStartSlider").max = runtime.duration;
+        $("trimEndSlider").max = runtime.duration;
+        $("seekSlider").max = runtime.duration;
+        state.trimStart = clamp(state.trimStart, 0, Math.max(0, runtime.duration - 0.5));
+        state.trimEnd = clamp(state.trimEnd, state.trimStart + 0.5, runtime.duration);
+        $("trimStartSlider").value = state.trimStart;
+        $("trimEndSlider").value = state.trimEnd;
+        $("trimStartVal").textContent = `${state.trimStart.toFixed(1)}s`;
+        $("trimEndVal").textContent = `${state.trimEnd.toFixed(1)}s`;
+
+        $("noiseCleanSlider").value = state.noiseClean;
+        $("noiseCleanVal").textContent = `${state.noiseClean}%`;
+        $("voiceVolSlider").value = state.voiceVol;
+        $("voiceVolVal").textContent = `${state.voiceVol}%`;
+        $("compToggle").checked = state.compressor;
+        $("eqLowSlider").value = state.eqLow;
+        $("eqLowVal").textContent = `${state.eqLow > 0 ? "+" : ""}${state.eqLow} dB`;
+        $("eqMidSlider").value = state.eqMid;
+        $("eqMidVal").textContent = `${state.eqMid > 0 ? "+" : ""}${state.eqMid} dB`;
+        $("eqHighSlider").value = state.eqHigh;
+        $("eqHighVal").textContent = `${state.eqHigh > 0 ? "+" : ""}${state.eqHigh} dB`;
+        setPillActive("reverbPresetGrid", "reverb", state.reverbPreset);
+        $("reverbMixSlider").value = state.reverbMix;
+        $("reverbMixVal").textContent = `${state.reverbMix}%`;
+        $("delayMixSlider").value = state.delayMix;
+        $("delayMixVal").textContent = `${state.delayMix}%`;
+
+        setPillActive("ambientModeGrid", "amb", state.ambientMode);
+        $("ambKeyVal").textContent = state.ambientKey;
+        $("ambVolSlider").value = state.ambientVol;
+        $("ambVolVal").textContent = `${state.ambientVol}%`;
+        setPillActive("ambientTempoGrid", "tempo", state.ambientTempo);
+
+        $("karaokeVolSlider").value = state.karaokeVol;
+        $("karaokeVolVal").textContent = `${state.karaokeVol}%`;
+        $("karaokeOffsetSlider").value = state.karaokeOffset;
+        $("karaokeOffsetVal").textContent = `${state.karaokeOffset.toFixed(2)}s`;
+        $("fadeInSlider").value = state.fadeIn;
+        $("fadeInVal").textContent = `${state.fadeIn.toFixed(1)}s`;
+        $("fadeOutSlider").value = state.fadeOut;
+        $("fadeOutVal").textContent = `${state.fadeOut.toFixed(1)}s`;
+
+        $("reactiveGlowSlider").value = state.reactiveGlow;
+        $("reactiveGlowVal").textContent = `${state.reactiveGlow}%`;
+        setPillActive("spotlightGrid", "spot", state.spotlight);
+        setPillActive("particleGrid", "part", state.particles);
+        $("faceSafeParticlesToggle").checked = state.faceSafeParticles;
+        setPillActive("vizGrid", "viz", state.viz);
+        $("autoFaceToggle").checked = state.autoFace;
+        $("faceGlowSlider").value = state.faceGlow;
+        $("faceGlowVal").textContent = `${state.faceGlow}%`;
+        $("zoomSlider").value = state.zoom;
+        $("zoomVal").textContent = `${state.zoom.toFixed(2)}×`;
+        $("panXSlider").value = state.panX;
+        $("panXVal").textContent = `${Math.round(state.panX * 100)}%`;
+        $("panYSlider").value = state.panY;
+        $("panYVal").textContent = `${Math.round(state.panY * 100)}%`;
+        $("brightSlider").value = state.brightness;
+        $("brightVal").textContent = `${state.brightness}%`;
+        $("contrastSlider").value = state.contrast;
+        $("contrastVal").textContent = `${state.contrast}%`;
+        $("satSlider").value = state.saturation;
+        $("satVal").textContent = `${state.saturation}%`;
+        $("warmSlider").value = state.warm;
+        $("warmVal").textContent = `${state.warm > 0 ? "+" : ""}${state.warm}`;
+        $("vignetteSlider").value = state.vignette;
+        $("vignetteVal").textContent = `${state.vignette}%`;
+
+        $("capFontSelect").value = state.capFont;
+        $("capAnimSelect").value = state.capAnim;
+        $("capSizeSlider").value = state.capSize;
+        $("capSizeVal").textContent = `${state.capSize}px`;
+        $("capYSlider").value = state.capY;
+        $("capYVal").textContent = `${state.capY}%`;
+        $("showCapsToggle").checked = state.showCaps;
+        $("capShadowToggle").checked = state.capShadow;
+        $("lyricsPasteBox").value = state.usingDemoLyrics ? "" : state.lyrics.map(l => l.text).join("\n");
+        $("aiEndpointInput").value = state.aiEndpoint || "";
+        $("exportQualitySelect").value = String(state.exportQuality);
+        $("exportFpsSelect").value = String(state.exportFps);
+        refreshDemoBanner();
+      }
+
+      function bindRange(id, stateKey, valId, fmt, after) {
+        $(id).addEventListener("input", (e) => {
+          const v = Number(e.target.value);
+          state[stateKey] = v;
+          if (valId) $(valId).textContent = fmt ? fmt(v) : String(v);
+          if (after) after(v);
+          saveState();
+        });
+      }
+
+      function bindEvents() {
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+          btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        });
+
+        document.querySelectorAll(".mode-btn").forEach(btn => {
+          btn.addEventListener("click", () => setStageMode(btn.dataset.stageMode));
+        });
+
+        $("safeZoneTopBtn").addEventListener("click", () => {
+          state.showSafeZone = !state.showSafeZone;
+          $("safeZoneTopBtn").classList.toggle("active", state.showSafeZone);
+          saveState();
+        });
+
+        $("quickExportTopBtn").addEventListener("click", () => switchTab("export"));
+
+        $("sliderLockBtn").addEventListener("click", () => {
+          state.slidersLocked = !state.slidersLocked;
+          $("controlsPanel").classList.toggle("sliders-locked", state.slidersLocked);
+          $("sliderLockBtn").textContent = state.slidersLocked ? "Locked" : "Unlock";
+          $("sliderLockBtn").classList.toggle("active", state.slidersLocked);
+          saveState();
+          showToast(state.slidersLocked ? "Sliders locked (safe scroll)" : "Sliders unlocked");
+        });
+
+        document.querySelectorAll(".step-btn[data-nudge]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const [targetId, deltaStr] = btn.dataset.nudge.split(":");
+            const el = $(targetId);
+            if (!el) return;
+            const delta = Number(deltaStr);
+            const min = Number(el.min);
+            const max = Number(el.max);
+            const next = clamp(Number((Number(el.value) + delta).toFixed(2)), min, max);
+            el.value = next;
+            el.dispatchEvent(new Event("input", { bubbles: true }));
+          });
+        });
+
+        $("videoInput").addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (runtime.videoUrl) URL.revokeObjectURL(runtime.videoUrl);
+          runtime.videoFile = file;
+          runtime.videoUrl = URL.createObjectURL(file);
+          videoEl.src = runtime.videoUrl;
+          videoEl.load();
+          runtime.hasVideo = true;
+          $("videoUploadBox").classList.add("loaded");
+          $("videoMeta").textContent = file.name;
+          $("stageBadge").textContent = "LIVE VIDEO";
+          $("stageBadge").classList.add("live");
+          AudioEngine.init();
+          refreshDemoBanner();
+          showToast("Video load ho raha hai...");
+        });
+
+        videoEl.addEventListener("loadedmetadata", () => {
+          runtime.duration = Math.max(1, videoEl.duration || 15);
+          state.trimStart = 0;
+          state.trimEnd = Math.min(runtime.duration, 90);
+          if (runtime.duration <= 90) state.trimEnd = runtime.duration;
+          if (state.usingDemoLyrics && state.lyrics.length) {
+            autoDistributeLyrics(state.lyrics.map(l => l.text), false);
+          }
+          syncControlsFromState();
+          seekTo(0);
+          showToast(`Video ready (${formatTime(runtime.duration)})!`);
+        });
+
+        $("karaokeInput").addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (runtime.karaokeUrl) URL.revokeObjectURL(runtime.karaokeUrl);
+          runtime.karaokeUrl = URL.createObjectURL(file);
+          karaokeEl.src = runtime.karaokeUrl;
+          karaokeEl.load();
+          runtime.hasKaraoke = true;
+          $("karaokeUploadBox").classList.add("loaded");
+          $("karaokeMeta").textContent = file.name;
+          $("removeKaraokeBtn").style.display = "inline-flex";
+          AudioEngine.init();
+          AudioEngine.applyParams();
+          showToast("Karaoke track add ho gaya!");
+        });
+
+        $("removeKaraokeBtn").addEventListener("click", () => {
+          karaokeEl.pause();
+          if (runtime.karaokeUrl) URL.revokeObjectURL(runtime.karaokeUrl);
+          runtime.karaokeUrl = null;
+          karaokeEl.removeAttribute("src");
+          karaokeEl.load();
+          runtime.hasKaraoke = false;
+          $("karaokeInput").value = "";
+          $("karaokeUploadBox").classList.remove("loaded");
+          $("karaokeMeta").textContent = "Optional (custom track)";
+          $("removeKaraokeBtn").style.display = "none";
+          AudioEngine.applyParams();
+          showToast("Karaoke hata diya gaya.");
+        });
+
+        $("bannerEditLyricsBtn").addEventListener("click", () => switchTab("lyrics"));
+        $("bannerTurnOffCapsBtn").addEventListener("click", () => {
+          state.showCaps = false;
+          syncControlsFromState();
+          saveState();
+          showToast("Captions band kar diye gaye.");
+        });
+        $("bannerClearDemoBtn").addEventListener("click", () => {
+          state.lyrics = [];
+          state.usingDemoLyrics = false;
+          $("lyricsPasteBox").value = "";
+          renderLyricsList();
+          saveState();
+          showToast("Demo lyrics hat gayi — ab apni lines dalein!");
+        });
+
+        $("playPauseBtn").addEventListener("click", () => {
+          if (runtime.isPlaying) pauseMedia();
+          else playMedia();
+        });
+        $("seekSlider").addEventListener("input", (e) => seekTo(Number(e.target.value)));
+
+        bindRange("trimStartSlider", "trimStart", "trimStartVal", v => `${v.toFixed(1)}s`, v => {
+          if (v >= state.trimEnd - 0.5) {
+            state.trimStart = Math.max(0, state.trimEnd - 0.5);
+            $("trimStartSlider").value = state.trimStart;
+            $("trimStartVal").textContent = `${state.trimStart.toFixed(1)}s`;
+          }
+          seekTo(state.trimStart);
+        });
+        bindRange("trimEndSlider", "trimEnd", "trimEndVal", v => `${v.toFixed(1)}s`, v => {
+          if (v <= state.trimStart + 0.5) {
+            state.trimEnd = Math.min(runtime.duration, state.trimStart + 0.5);
+            $("trimEndSlider").value = state.trimEnd;
+            $("trimEndVal").textContent = `${state.trimEnd.toFixed(1)}s`;
+          }
+        });
+
+        $("watermarkInput").addEventListener("input", (e) => { state.watermark = e.target.value; saveState(); });
+        $("songTitleInput").addEventListener("input", (e) => { state.songTitle = e.target.value; saveState(); });
+        $("outroToggle").addEventListener("change", (e) => { state.outroEnabled = e.target.checked; saveState(); });
+        $("outroTextInput").addEventListener("input", (e) => { state.outroText = e.target.value; saveState(); });
+
+        $("vocalSweetSpotBtn").addEventListener("click", () => {
+          state.eqLow = 2;
+          state.eqMid = 3;
+          state.eqHigh = 2.5;
+          state.reverbPreset = "studio";
+          state.reverbMix = 24;
+          state.delayMix = 10;
+          state.noiseClean = 40;
+          syncControlsFromState();
+          AudioEngine.applyParams();
+          saveState();
+          showToast("Clean Studio Vocal EQ set ho gaya!");
+        });
+
+        bindRange("noiseCleanSlider", "noiseClean", "noiseCleanVal", v => `${v}%`, () => AudioEngine.applyParams());
+        bindRange("voiceVolSlider", "voiceVol", "voiceVolVal", v => `${v}%`, () => AudioEngine.applyParams());
+        $("compToggle").addEventListener("change", (e) => { state.compressor = e.target.checked; AudioEngine.applyParams(); saveState(); });
+        bindRange("eqLowSlider", "eqLow", "eqLowVal", v => `${v > 0 ? "+" : ""}${v} dB`, () => AudioEngine.applyParams());
+        bindRange("eqMidSlider", "eqMid", "eqMidVal", v => `${v > 0 ? "+" : ""}${v} dB`, () => AudioEngine.applyParams());
+        bindRange("eqHighSlider", "eqHigh", "eqHighVal", v => `${v > 0 ? "+" : ""}${v} dB`, () => AudioEngine.applyParams());
+        bindRange("reverbMixSlider", "reverbMix", "reverbMixVal", v => `${v}%`, () => AudioEngine.applyParams());
+        bindRange("delayMixSlider", "delayMix", "delayMixVal", v => `${v}%`, () => AudioEngine.applyParams());
+
+        document.querySelectorAll("#reverbPresetGrid .pill-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.reverbPreset = btn.dataset.reverb;
+            setPillActive("reverbPresetGrid", "reverb", state.reverbPreset);
+            AudioEngine.applyParams();
+            saveState();
+          });
+        });
+
+        document.querySelectorAll("#ambientModeGrid .pill-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.ambientMode = btn.dataset.amb;
+            setPillActive("ambientModeGrid", "amb", state.ambientMode);
+            AudioEngine.init();
+            AudioEngine.applyParams();
+            AmbientEngine.restartIfPlaying();
+            saveState();
+            showToast(state.ambientMode === "off" ? "Ambient music off" : `${btn.textContent} (${state.ambientKey}) ready — Play dabayein`);
+          });
+        });
+        document.querySelectorAll("#ambientTempoGrid .pill-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.ambientTempo = btn.dataset.tempo;
+            setPillActive("ambientTempoGrid", "tempo", state.ambientTempo);
+            AmbientEngine.restartIfPlaying();
+            saveState();
+          });
+        });
+        bindRange("ambVolSlider", "ambientVol", "ambVolVal", v => `${v}%`, () => AudioEngine.applyParams());
+
+        bindRange("karaokeVolSlider", "karaokeVol", "karaokeVolVal", v => `${v}%`, () => AudioEngine.applyParams());
+        bindRange("karaokeOffsetSlider", "karaokeOffset", "karaokeOffsetVal", v => `${v.toFixed(2)}s`, () => syncKaraokePosition(getCurrentTime(), true));
+        bindRange("fadeInSlider", "fadeIn", "fadeInVal", v => `${v.toFixed(1)}s`);
+        bindRange("fadeOutSlider", "fadeOut", "fadeOutVal", v => `${v.toFixed(1)}s`);
+        $("kOffsetMinusBtn").addEventListener("click", () => {
+          state.karaokeOffset = clamp(Number((state.karaokeOffset - 0.1).toFixed(2)), -5, 5);
+          syncControlsFromState();
+          syncKaraokePosition(getCurrentTime(), true);
+          saveState();
+        });
+        $("kOffsetPlusBtn").addEventListener("click", () => {
+          state.karaokeOffset = clamp(Number((state.karaokeOffset + 0.1).toFixed(2)), -5, 5);
+          syncControlsFromState();
+          syncKaraokePosition(getCurrentTime(), true);
+          saveState();
+        });
+        $("kOffsetZeroBtn").addEventListener("click", () => {
+          state.karaokeOffset = 0;
+          syncControlsFromState();
+          syncKaraokePosition(getCurrentTime(), true);
+          saveState();
+        });
+
+        bindRange("reactiveGlowSlider", "reactiveGlow", "reactiveGlowVal", v => `${v}%`);
+        document.querySelectorAll("#spotlightGrid .pill-btn").forEach(btn => {
+          btn.addEventListener("click", () => { state.spotlight = btn.dataset.spot; setPillActive("spotlightGrid", "spot", state.spotlight); saveState(); });
+        });
+        document.querySelectorAll("#particleGrid .pill-btn").forEach(btn => {
+          btn.addEventListener("click", () => { state.particles = btn.dataset.part; setPillActive("particleGrid", "part", state.particles); saveState(); });
+        });
+        $("faceSafeParticlesToggle").addEventListener("change", (e) => { state.faceSafeParticles = e.target.checked; saveState(); });
+        document.querySelectorAll("#vizGrid .pill-btn").forEach(btn => {
+          btn.addEventListener("click", () => { state.viz = btn.dataset.viz; setPillActive("vizGrid", "viz", state.viz); saveState(); });
+        });
+
+        $("autoFaceToggle").addEventListener("change", (e) => { state.autoFace = e.target.checked; saveState(); });
+        bindRange("faceGlowSlider", "faceGlow", "faceGlowVal", v => `${v}%`);
+        bindRange("zoomSlider", "zoom", "zoomVal", v => `${v.toFixed(2)}×`);
+        bindRange("panXSlider", "panX", "panXVal", v => `${Math.round(v * 100)}%`);
+        bindRange("panYSlider", "panY", "panYVal", v => `${Math.round(v * 100)}%`);
+        $("zoomFitBtn").addEventListener("click", () => { state.zoom = 0.85; state.panX = 0; state.panY = 0; syncControlsFromState(); saveState(); });
+        $("zoomNormalBtn").addEventListener("click", () => { state.zoom = 1.0; state.panX = 0; state.panY = 0; syncControlsFromState(); saveState(); });
+        $("zoomCloseBtn").addEventListener("click", () => { state.zoom = 1.2; syncControlsFromState(); saveState(); });
+        $("resetFrameBtn").addEventListener("click", () => { state.zoom = 1; state.panX = 0; state.panY = 0; syncControlsFromState(); saveState(); });
+
+        bindRange("brightSlider", "brightness", "brightVal", v => `${v}%`);
+        bindRange("contrastSlider", "contrast", "contrastVal", v => `${v}%`);
+        bindRange("satSlider", "saturation", "satVal", v => `${v}%`);
+        bindRange("warmSlider", "warm", "warmVal", v => `${v > 0 ? "+" : ""}${v}`);
+        bindRange("vignetteSlider", "vignette", "vignetteVal", v => `${v}%`);
+        $("resetColorBtn").addEventListener("click", () => {
+          state.brightness = 100; state.contrast = 100; state.saturation = 100; state.warm = 0; state.vignette = 15;
+          syncControlsFromState(); saveState(); showToast("Color grading reset ho gayi.");
+        });
+
+        canvasWrap.addEventListener("pointerdown", (e) => {
+          if (runtime.isExporting || state.stageMode === "hide") return;
+          runtime.dragging = true;
+          runtime.dragStartX = e.clientX;
+          runtime.dragStartY = e.clientY;
+          runtime.dragPanX = state.panX;
+          runtime.dragPanY = state.panY;
+          canvasWrap.setPointerCapture(e.pointerId);
+          $("stageHint").style.opacity = "0";
+        });
+        canvasWrap.addEventListener("pointermove", (e) => {
+          if (!runtime.dragging) return;
+          const dx = (e.clientX - runtime.dragStartX) / Math.max(70, canvasWrap.clientWidth * 0.45);
+          const dy = (e.clientY - runtime.dragStartY) / Math.max(70, canvasWrap.clientHeight * 0.45);
+          state.panX = clamp(Number((runtime.dragPanX + dx).toFixed(2)), -1, 1);
+          state.panY = clamp(Number((runtime.dragPanY + dy).toFixed(2)), -1, 1);
+          $("panXSlider").value = state.panX;
+          $("panXVal").textContent = `${Math.round(state.panX * 100)}%`;
+          $("panYSlider").value = state.panY;
+          $("panYVal").textContent = `${Math.round(state.panY * 100)}%`;
+        });
+        canvasWrap.addEventListener("pointerup", () => { if (runtime.dragging) { runtime.dragging = false; saveState(); } });
+        canvasWrap.addEventListener("pointercancel", () => { runtime.dragging = false; });
+
+        $("clearAllLyricsBtn").addEventListener("click", () => {
+          state.lyrics = [];
+          state.usingDemoLyrics = false;
+          $("lyricsPasteBox").value = "";
+          runtime.syncIndex = 0;
+          renderLyricsList();
+          saveState();
+          showToast("Saari lyrics lines clear ho gayi.");
+        });
+
+        $("loadLyricsBtn").addEventListener("click", () => {
+          const rows = $("lyricsPasteBox").value.split(/\n/).map(s => s.trim()).filter(Boolean);
+          if (!rows.length) return showToast("Pehle box me apne song ki lines likhein.");
+          autoDistributeLyrics(rows, true);
+          showToast(`${rows.length} lines load ho gayi!`);
+        });
+
+        $("autoDistributeBtn").addEventListener("click", () => {
+          if (!state.lyrics.length) {
+            const rows = $("lyricsPasteBox").value.split(/\n/).map(s => s.trim()).filter(Boolean);
+            if (!rows.length) return showToast("Pehle lyrics paste karein.");
+            autoDistributeLyrics(rows, true);
+          } else {
+            autoDistributeLyrics(state.lyrics.map(l => l.text), !state.usingDemoLyrics);
+          }
+          showToast("Timing evenly set ho gayi!");
+        });
+
+        $("lrcInput").addEventListener("change", async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const text = await file.text();
+          const parsed = parseLrcOrSrt(text);
+          if (parsed.length > 0) {
+            state.lyrics = parsed;
+            state.usingDemoLyrics = false;
+            $("lyricsPasteBox").value = parsed.map(l => l.text).join("\n");
+            runtime.syncIndex = 0;
+            renderLyricsList();
+            saveState();
+            showToast(`${parsed.length} synced lines import ho gayi!`);
+          } else {
+            const plain = text.split(/\n/).map(s => s.trim()).filter(Boolean);
+            if (plain.length) {
+              $("lyricsPasteBox").value = plain.join("\n");
+              autoDistributeLyrics(plain, true);
+              showToast("Plain lyrics load ho gayi!");
+            }
+          }
+          e.target.value = "";
+        });
+
+        $("tapSyncBtn").addEventListener("click", async () => {
+          if (!state.lyrics.length) return showToast("Pehle apni lyrics load karein.");
+          if (runtime.syncIndex >= state.lyrics.length) {
+            runtime.syncIndex = 0;
+            seekTo(state.trimStart);
+            updateSyncButtonText();
+            return;
+          }
+          if (!runtime.isPlaying) {
+            await playMedia();
+            return;
+          }
+          const t = Number(getCurrentTime().toFixed(2));
+          const i = runtime.syncIndex;
+          state.lyrics[i].start = t;
+          if (i > 0) state.lyrics[i - 1].end = Math.max(state.lyrics[i - 1].start + 0.35, t);
+          state.lyrics[i].end = Math.min(state.trimEnd, Number((t + 3.5).toFixed(2)));
+          runtime.syncIndex++;
+          if (runtime.syncIndex >= state.lyrics.length) {
+            state.lyrics[i].end = Math.max(t + 1.5, state.trimEnd);
+            showToast("All lines sync ho gayi! Play karke check karein.");
+          }
+          renderLyricsList();
+          saveState();
+        });
+
+        $("resetSyncBtn").addEventListener("click", () => {
+          runtime.syncIndex = 0;
+          seekTo(state.trimStart);
+          updateSyncButtonText();
+          showToast("Sync restart ho gaya.");
+        });
+
+        $("addLyricLineBtn").addEventListener("click", () => {
+          const last = state.lyrics[state.lyrics.length - 1];
+          const s = last ? Math.min(runtime.duration - 1, last.end) : state.trimStart;
+          state.lyrics.push({ text: "नई लाइन लिखें...", start: Number(s.toFixed(2)), end: Number(Math.min(runtime.duration, s + 2.5).toFixed(2)) });
+          state.usingDemoLyrics = false;
+          renderLyricsList();
+          saveState();
+        });
+
+        $("capFontSelect").addEventListener("change", (e) => {
+          state.capFont = e.target.value;
+          if (document.fonts && document.fonts.load) document.fonts.load(`700 40px ${state.capFont}`).catch(() => {});
+          saveState();
+        });
+        $("capAnimSelect").addEventListener("change", (e) => { state.capAnim = e.target.value; saveState(); });
+        bindRange("capSizeSlider", "capSize", "capSizeVal", v => `${v}px`);
+        bindRange("capYSlider", "capY", "capYVal", v => `${v}%`);
+        $("showCapsToggle").addEventListener("change", (e) => { state.showCaps = e.target.checked; refreshDemoBanner(); saveState(); });
+        $("capShadowToggle").addEventListener("change", (e) => { state.capShadow = e.target.checked; saveState(); });
+
+        $("saveAiEndpointBtn").addEventListener("click", () => {
+          state.aiEndpoint = $("aiEndpointInput").value.trim();
+          saveState();
+          showToast(state.aiEndpoint ? "Worker URL save ho gaya!" : "URL clear ho gaya.");
+        });
+
+        $("runAiTranscribeBtn").addEventListener("click", async () => {
+          if (!runtime.videoFile) return showToast("Pehle singing video upload karein.");
+          const url = ($("aiEndpointInput").value || state.aiEndpoint || "").trim();
+          if (typeof runtime.customTranscriber === "function") {
+            showToast("AI plugin chal raha hai...");
+            try {
+              const rows = await runtime.customTranscriber(runtime.videoFile);
+              if (Array.isArray(rows) && rows.length) {
+                state.lyrics = rows;
+                state.usingDemoLyrics = false;
+                $("lyricsPasteBox").value = rows.map(l => l.text).join("\n");
+                renderLyricsList();
+                saveState();
+                showToast("AI captions ban gaye — spelling check kar lein!");
+              }
+            } catch {
+              showToast("AI plugin error aaya.");
+            }
+            return;
+          }
+          if (!url) return showToast("Pehle Cloudflare Worker URL dalen ya manual lyrics paste karein.");
+          showToast("Worker se lyrics mangwaye ja rahe hain...");
+          try {
+            const fd = new FormData();
+            fd.append("file", runtime.videoFile);
+            const res = await fetch(url, { method: "POST", body: fd });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const data = await res.json();
+            if (Array.isArray(data.lyrics) && data.lyrics.length) {
+              state.lyrics = data.lyrics;
+              state.usingDemoLyrics = false;
+              $("lyricsPasteBox").value = data.lyrics.map(l => l.text).join("\n");
+              renderLyricsList();
+              saveState();
+              showToast(`${data.lyrics.length} Hindi lines aa gayi!`);
+            } else {
+              showToast("Worker response me lyrics array nahi mila.");
+            }
+          } catch {
+            showToast("Worker connect nahi ho paya — URL aur CORS check karein.");
+          }
+        });
+
+        $("exportQualitySelect").addEventListener("change", (e) => { state.exportQuality = Number(e.target.value); saveState(); });
+        $("exportFpsSelect").addEventListener("change", (e) => { state.exportFps = Number(e.target.value); saveState(); });
+        $("startExportBtn").addEventListener("click", triggerExportCheck);
+        $("cancelExportBtn").addEventListener("click", () => { runtime.exportCancel = true; });
+        $("cancelExportOverlayBtn").addEventListener("click", () => { runtime.exportCancel = true; });
+
+        $("modalEditLyricsBtn").addEventListener("click", () => { $("demoExportModal").classList.remove("show"); switchTab("lyrics"); });
+        $("modalExportNoCapsBtn").addEventListener("click", () => {
+          $("demoExportModal").classList.remove("show");
+          state.showCaps = false;
+          syncControlsFromState();
+          saveState();
+          startExport();
+        });
+        $("modalExportAnywayBtn").addEventListener("click", () => { $("demoExportModal").classList.remove("show"); startExport(); });
+        $("modalCloseDemoBtn").addEventListener("click", () => $("demoExportModal").classList.remove("show"));
+
+        $("shareReelBtn").addEventListener("click", async () => {
+          if (!runtime.exportBlob) return;
+          const file = new File([runtime.exportBlob], `surreel-v2.${runtime.exportExt}`, { type: runtime.exportBlob.type });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try { await navigator.share({ files: [file], title: state.songTitle || "SurReel Singing Video" }); } catch {}
+          } else {
+            showToast("Share unsupported — Download Video button use karein.");
+          }
+        });
+
+        $("saveCoverBtn").addEventListener("click", () => {
+          const prevSafe = state.showSafeZone;
+          state.showSafeZone = false;
+          renderFrame(getCurrentTime(), false);
+          if (state.songTitle.trim()) {
+            const cw = canvas.width;
+            const ch = canvas.height;
+            ctx.save();
+            ctx.fillStyle = "rgba(0,0,0,0.48)";
+            ctx.fillRect(0, ch * 0.14, cw, ch * 0.12);
+            ctx.font = `700 ${Math.round(cw * 0.068)}px 'Mukta', 'Noto Sans Devanagari', sans-serif`;
+            ctx.fillStyle = getThemeObj().accent;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(state.songTitle.trim(), cw / 2, ch * 0.20);
+            ctx.restore();
+          }
+          const url = canvas.toDataURL("image/jpeg", 0.92);
+          state.showSafeZone = prevSafe;
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "surreel-cover.jpg";
+          a.click();
+          showToast("Reel Cover JPG save ho gaya!");
+        });
+
+        $("resetAllBtn").addEventListener("click", () => $("resetModal").classList.add("show"));
+        $("cancelResetBtn").addEventListener("click", () => $("resetModal").classList.remove("show"));
+        $("confirmResetBtn").addEventListener("click", () => {
+          $("resetModal").classList.remove("show");
+          AmbientEngine.stop();
+          localStorage.removeItem(STORAGE_KEY);
+          Object.assign(state, structuredCloneSafe(DEFAULT_STATE));
+          renderPresetGrids();
+          renderAmbientKeyGrid();
+          renderColorSwatches();
+          syncControlsFromState();
+          renderLyricsList();
+          AudioEngine.applyParams();
+          showToast("Studio default settings pe reset ho gaya.");
+        });
+
+        // Close modals on backdrop tap
+        [$("resetModal"), $("demoExportModal")].forEach(modal => {
+          modal.addEventListener("click", (e) => {
+            if (e.target === modal) modal.classList.remove("show");
+          });
+        });
+
+        window.addEventListener("keydown", (e) => {
+          const tag = document.activeElement ? document.activeElement.tagName : "";
+          if (e.code === "Space" && !["INPUT", "TEXTAREA", "SELECT"].includes(tag)) {
+            e.preventDefault();
+            if (runtime.isPlaying) pauseMedia();
+            else playMedia();
+          }
+        });
+      }
+
+      /* =========================================================
+         10. EXTENSION API (Modular future add-ons)
+         ========================================================= */
+      window.SurReel = {
+        version: "2.0.0",
+        state,
+        addPreset(presetObj) {
+          if (presetObj && presetObj.id && presetObj.values) {
+            MOOD_PRESETS.push(presetObj);
+            renderPresetGrids();
+          }
+        },
+        addRenderPlugin(fn) {
+          if (typeof fn === "function") runtime.activePlugins.push(fn);
+        },
+        addColorTheme(themeObj) {
+          if (themeObj && themeObj.id) {
+            COLOR_THEMES.push(themeObj);
+            renderColorSwatches();
+          }
+        },
+        registerTranscriber(fn) {
+          if (typeof fn === "function") runtime.customTranscriber = fn;
+        }
+      };
+
+      /* =========================================================
+         11. BOOT
+         ========================================================= */
+      function init() {
+        FaceEngine.init();
+        renderPresetGrids();
+        renderAmbientKeyGrid();
+        renderColorSwatches();
+        syncControlsFromState();
+        renderLyricsList();
+        bindEvents();
+        updateCodecBanner();
+        requestAnimationFrame(mainLoop);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
